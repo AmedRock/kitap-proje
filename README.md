@@ -22,18 +22,27 @@ Okuma sırası: [docs/mimari.md](docs/mimari.md) → [docs/ozellikler.md](docs/o
 
 ## Gerekenler
 
-- JDK 17 veya üstü
-- IntelliJ IDEA (Maven içinde hazır gelir)
+- JDK 17 veya üstü (`java --version` ile kontrol edin)
+- VS Code + **Extension Pack for Java** eklentisi (kod içinde gezinmek ve hataları görmek için; IntelliJ de olur)
 - Node.js 20.19+ veya 22.12+ (frontend için)
+- Maven kurmaya gerek yok: projede Maven Wrapper (`mvnw.cmd`) var, ilk çalıştırmada Maven'ı kendisi indirir.
 
 ## Yerelde çalıştırma
 
 ### Backend
 
-1. IntelliJ'de **`backend` klasörünü** proje olarak açın (kök klasörü değil).
-2. `backend/.env.example` dosyasını kopyalayıp adını `.env` yapın, veritabanı bilgilerini doldurun.
-3. `KitapTakasUygulamasi` sınıfını çalıştırın.
-4. Tarayıcıda http://localhost:8080/api/saglik adresini açın. `"veritabani": "bağlı"` görmelisiniz.
+1. `backend/.env.example` dosyasını kopyalayıp adını `.env` yapın, veritabanı bilgilerini doldurun.
+2. Terminalde çalıştırın:
+   ```
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+   (PowerShell'de başındaki `.\` gerekli; klasik CMD'de `mvnw.cmd spring-boot:run` yeterli.)
+   İlk çalıştırma birkaç dakika sürer (Maven ve kütüphaneler iner), sonrakiler hızlıdır.
+   Durdurmak için `Ctrl + C`.
+3. Tarayıcıda http://localhost:8080/api/saglik adresini açın. `"veritabani": "bağlı"` görmelisiniz.
+
+Sadece derleme kontrolü için (çalıştırmadan): `.\mvnw.cmd compile`
 
 ### Frontend
 

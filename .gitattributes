@@ -1,0 +1,4 @@
+# Windows betikleri CRLF, Linux betikleri LF satır sonuyla saklanır
+*.cmd text eol=crlf
+mvnw text eol=lf
+*.sh text eol=lf
