@@ -21,6 +21,7 @@
 | **Soyutlama** | `model/TemelVarlik.java`, `model/TemelPaylasim.java` | `abstract` sınıflar, nesneleri oluşturulamaz | ✅ |
 | | `istisna/UygulamaHatasi.java` | `abstract getHttpDurumu()`: gövdesi yok, alt sınıflar yazar | ✅ |
 | **Çok biçimlilik** | `istisna/GlobalHataYakalayici.java` | `hata.getHttpDurumu()` çağrılır; 404 / 400 / 401 / 403 hatanın gerçek türüne göre seçilir | ✅ |
+| | `servis/KitapServisi.java` → `isbnIleBul()` | `List<KitapBilgiServisi>` üzerinde döngü: aynı `kaynak.isbnIleBul()` çağrısı önce `GoogleKitapBilgiServisi`, bulamazsa `OpenLibraryKitapBilgiServisi` kodunu çalıştırır | ✅ |
 | | `servis/DepolamaServisi.java` | Arayüz tipinde değişken, çalışma anında Supabase uygulaması çalışır | ⏳ |
 
 ## Diğer konular
@@ -28,17 +29,20 @@
 | Konu | Nerede | Ne gösterilir | Durum |
 |---|---|---|---|
 | **Arayüz (interface)** | `repository/KullaniciRepository.java` (ve diğer repository'ler) | `JpaRepository`'den türer; `findByEposta()` gibi metotların gövdesi yok, Spring metot adından sorgu üretir | ✅ |
+| | `servis/KitapBilgiServisi.java` | Kendi arayüzümüz; `GoogleKitapBilgiServisi` ve `OpenLibraryKitapBilgiServisi` uygular (`implements`). Yeni kaynak = yeni sınıf, `KitapServisi` değişmez | ✅ |
 | | `servis/DepolamaServisi.java` | Kendi arayüzümüz; `SupabaseDepolamaServisi` bunu uygular | ⏳ |
 | **Override (ezme)** | `model/TemelVarlik.java` | `Object` sınıfının `equals()` ve `hashCode()` metotları | ✅ |
 | | `istisna/KayitBulunamadiHatasi.java` (ve diğer 3 hata) | `@Override getHttpDurumu()` | ✅ |
 | | `guvenlik/JwtFiltresi.java` | `@Override doFilterInternal()`: Spring'in filtresine kendi token kontrolümüzü yazarız | ✅ |
+| | `servis/GoogleKitapBilgiServisi.java`, `servis/OpenLibraryKitapBilgiServisi.java` | Arayüzdeki `isbnIleBul()` metoduna `@Override` ile gövde yazılır | ✅ |
 | **Overloading (aşırı yükleme)** | `dto/ApiCevap.java` | `basari(veri)` ve `basari(mesaj, veri)` | ✅ |
+| | `dto/KitapCevap.java` | `kitaptan(Kitap)` ve `kitaptan(KitapBilgisi)`: aynı ad, parametre tipi farklı | ✅ |
 | **Constructor / super** | `model/Gonderi.java`, `model/Yorum.java` | `super(yazar, icerik)` ile üst sınıfın constructor'ı çağrılır | ✅ |
 | | `istisna/KayitBulunamadiHatasi.java` | `super(mesaj)` | ✅ |
 | **Generic** | `dto/ApiCevap.java` | `ApiCevap<T>`: her cevapta farklı veri tipi | ✅ |
 | **Static** | `model/AyinKitabiOyu.java` | `static buAyinDonemi()`: nesne oluşturmadan çağrılır | ✅ |
 | | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
-| | `dto/KullaniciCevap.java` | `static kullanicidan()`: entity'yi DTO'ya çevirir | ✅ |
+| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()`: entity'yi DTO'ya çevirir | ✅ |
 | **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
 | | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
 | **record (değişmez nesne)** | `dto/KayitIstek.java`, `dto/KullaniciCevap.java` (bütün DTO'lar) | Alanlar, constructor ve okuma metotları otomatik; nesne oluştuktan sonra değişmez | ✅ |
@@ -46,10 +50,15 @@
 | | `model/Takas.java` | `private durumOlmali()`: sınıf içi yardımcı metot | ✅ |
 | **Enum** | `model/TakasDurumu.java` | 5 sabit + `sonlandiMi()` metodu | ✅ |
 | | `model/KopyaDurumu.java`, `model/RafDurumu.java` | Alanı ve constructor'ı olan enum (`getAciklama()`) | ✅ |
+| | `servis/KopyaServisi.java` → `durumlariListele()` | `KopyaDurumu.values()` ile bütün sabitler döngüde gezilir | ✅ |
 | **Kompozisyon / ilişki** | `model/Takas.java` | Takas, iki `Kopya` ve iki `Kullanici` nesnesi içerir | ✅ |
 | | `model/Kopya.java` | Kopya bir `Kitap`'a ve bir `Kullanici`'ya bağlı | ✅ |
+| | `dto/KopyaCevap.java` | Cevabın içinde bir `KitapCevap` nesnesi var | ✅ |
 | **Koleksiyonlar** | `model/Topluluk.java` | `Set<Kullanici> uyeler` (aynı kişi iki kez eklenemez) | ✅ |
-| | `servis/*` | `List`, `Map` kullanımı | ⏳ |
+| | `servis/KopyaServisi.java` | `List<KopyaCevap>` listeler; `durumlariListele()` bir `Map` (`LinkedHashMap`, sırayı korur) döner | ✅ |
+| | `servis/KitapServisi.java` | Spring bütün kaynakları `List<KitapBilgiServisi>` olarak verir (`@Order` sırasıyla) | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
 | | `servis/KullaniciServisi.java` | Şifre yanlışsa `throw new HataliGirisHatasi(...)` → 401 | ✅ |
-| | `guvenlik/JwtServisi.java` | Bilerek yakalanan tek yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
+| | `servis/KopyaServisi.java` | Başkasının kopyasını değiştirmeye çalışınca `throw new YetkisizIslemHatasi(...)` → 403 | ✅ |
+| | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
+| | `servis/GoogleKitapBilgiServisi.java` | Bilerek yakalanan ikinci yer: Google cevap vermezse (zaman aşımı, 429) `catch (RestClientException)` ile boş döner, sıradaki kaynağa geçilir | ✅ |
