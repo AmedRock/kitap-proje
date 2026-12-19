@@ -16,3 +16,8 @@ frontend/dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Yapay zeka çalışma notları (sadece yerelde tutulur)
+AGENTS.md
+CLAUDE.md
+.ai/

@@ -6,7 +6,7 @@ Kullanıcıların kitaplarını takas edebildiği, okuma rafı tutabildiği, top
 
 | | Adres |
 |---|---|
-| Canlı site | _(Vercel adresi eklenecek)_ |
+| Canlı site | https://kitap-proje-beta.vercel.app |
 | Backend API | _(Render adresi eklenecek)_ |
 
 ## Klasörler

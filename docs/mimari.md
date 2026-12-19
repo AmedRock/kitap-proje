@@ -73,7 +73,8 @@ javaProje/
 - [x] Takım arkadaşları React bilmiyor; ön yüzü Onur anlatacak
 - [ ] Herkesin bilgisayarında JDK 17+ kurulu mu kontrol
 - [x] Klasör yapısı ve isimlendirme → kod-duzeni.md
-- [ ] Boş projeyi canlıya almak (Supabase + Render + Vercel)
-- [ ] Platform özellikleri (kitap ekleme, takas isteği, okuma listesi vb.)
-- [ ] Veritabanı tabloları
+- [x] Boş projeyi canlıya almak (Supabase + Render + Vercel) — 19.12
+- [x] Platform özellikleri → [ozellikler.md](ozellikler.md)
+- [x] Veritabanı tabloları → [veritabani.md](veritabani.md)
+- [x] İş bölümü ve takvim → [is-bolumu.md](is-bolumu.md)
 - [ ] Tasarım (renkler, sayfalar)

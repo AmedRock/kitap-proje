@@ -18,6 +18,8 @@ import java.time.LocalDateTime;
  *   ve id ile olusturmaTarihi alanlarını buradan miras alır.
  * - Kapsülleme: alanlar private, dışarıdan sadece getter ile okunur.
  *   id ve tarih veritabanı tarafından verildiği için setter yoktur.
+ * - Override: Object sınıfının equals() ve hashCode() metotları ezilir.
+ *   İki nesne aynı tablodaysa ve id'leri aynıysa eşit sayılır.
  */
 @MappedSuperclass
 public abstract class TemelVarlik {
@@ -41,5 +43,22 @@ public abstract class TemelVarlik {
 
     public LocalDateTime getOlusturmaTarihi() {
         return olusturmaTarihi;
+    }
+
+    @Override
+    public boolean equals(Object diger) {
+        if (this == diger) {
+            return true;
+        }
+        if (diger == null || getClass() != diger.getClass()) {
+            return false;
+        }
+        TemelVarlik digerVarlik = (TemelVarlik) diger;
+        return id != null && id.equals(digerVarlik.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }

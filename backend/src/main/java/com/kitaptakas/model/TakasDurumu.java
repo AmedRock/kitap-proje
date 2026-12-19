@@ -1,0 +1,26 @@
+package com.kitaptakas.model;
+
+/**
+ * Bir takasın hangi aşamada olduğu.
+ *
+ * Akış:  BEKLIYOR → KABUL → TAMAMLANDI
+ *        BEKLIYOR → RED
+ *        BEKLIYOR → IPTAL
+ *
+ * OOP:
+ * - Enum: takasın durumu sadece bu 5 değerden biri olabilir.
+ * - Enum'a metot yazılabilir: sonlandiMi().
+ */
+public enum TakasDurumu {
+
+    BEKLIYOR,
+    KABUL,
+    RED,
+    IPTAL,
+    TAMAMLANDI;
+
+    /** Takas bitti mi? Bitmiş takasın durumu bir daha değişmez. */
+    public boolean sonlandiMi() {
+        return this == RED || this == IPTAL || this == TAMAMLANDI;
+    }
+}

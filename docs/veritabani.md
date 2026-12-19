@@ -1,0 +1,46 @@
+# Veritabanı Tabloları
+
+> Tablolar `backend/.../model/` sınıflarından otomatik oluşur (`ddl-auto=update`).
+> Alan silmeden veya adını değiştirmeden önce gruba haber verin (ortak veritabanı).
+> Her tabloda ayrıca `id` ve `olusturma_tarihi` vardır (`TemelVarlik`).
+
+```mermaid
+erDiagram
+    KULLANICILAR ||--o{ KOPYALAR : "sahibi"
+    KITAPLAR ||--o{ KOPYALAR : "kopyası"
+    KULLANICILAR ||--o{ TAKASLAR : "teklif eden / alan"
+    KOPYALAR ||--o{ TAKASLAR : "istenen / teklif edilen"
+    KULLANICILAR ||--o{ RAF_KAYITLARI : ""
+    KITAPLAR ||--o{ RAF_KAYITLARI : ""
+    KULLANICILAR ||--o{ TOPLULUKLAR : "kurucu"
+    TOPLULUKLAR }o--o{ KULLANICILAR : "topluluk_uyeleri"
+    TOPLULUKLAR ||--o{ GONDERILER : ""
+    GONDERILER ||--o{ YORUMLAR : ""
+    KULLANICILAR ||--o{ GONDERILER : "yazar"
+    KULLANICILAR ||--o{ YORUMLAR : "yazar"
+    KITAPLAR |o--o{ GONDERILER : "isteğe bağlı"
+    KULLANICILAR ||--o{ AYIN_KITABI_OYLARI : ""
+    KITAPLAR ||--o{ AYIN_KITABI_OYLARI : ""
+```
+
+| Sınıf | Tablo | Alanlar | Kurallar |
+|---|---|---|---|
+| `Kullanici` | kullanicilar | adSoyad, kullaniciAdi, eposta, sifreHash, sehir | kullaniciAdi ve eposta tekil |
+| `Kitap` | kitaplar | ad, yazar, isbn, kapakUrl, tur | isbn tekil, boş olabilir (boşsa `""` değil `null` kaydedin) |
+| `Kopya` | kopyalar | kitap, sahip, durum (`KopyaDurumu`), fotografUrl, aciklama, takasaAcik | |
+| `Takas` | takaslar | teklifEden, teklifAlan, istenenKopya, teklifEdilenKopya, durum (`TakasDurumu`), mesaj | teklifAlan = istenen kopyanın sahibi |
+| `RafKaydi` | raf_kayitlari | kullanici, kitap, rafDurumu (`RafDurumu`), puan, yorum | (kullanici, kitap) tekil · puan 1–5 |
+| `Topluluk` | topluluklar + topluluk_uyeleri | ad, aciklama, kurucu, uyeler | kurucu otomatik üye, ayrılamaz |
+| `Gonderi` | gonderiler | yazar, icerik, topluluk, kitap | `TemelPaylasim`'dan türer |
+| `Yorum` | yorumlar | yazar, icerik, gonderi | `TemelPaylasim`'dan türer |
+| `AyinKitabiOyu` | ayin_kitabi_oylari | kullanici, kitap, donem ("2026-12") | (kullanici, donem) tekil · ayın kitabı sorguyla bulunur |
+
+## Durum geçişleri (Takas)
+
+```
+BEKLIYOR ──kabulEt()──> KABUL ──tamamla()──> TAMAMLANDI   (kopyaların sahipleri yer değiştirir)
+BEKLIYOR ──reddet()───> RED
+BEKLIYOR ──iptalEt()──> IPTAL
+```
+
+Başka her geçiş `GecersizIslemHatasi` fırlatır (400).

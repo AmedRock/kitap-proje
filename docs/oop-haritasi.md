@@ -3,18 +3,21 @@
 > Her OOP konusunun projede **nerede** kullanıldığı. Kod yazıldıkça güncellenir.
 > Sunumdan önce bu dosyadan çalışın: konuyu söyleyin, dosyayı açın, gösterin.
 >
-> ✅ yazıldı · ⏳ yazılacak
+> ✅ yazıldı · ⏳ yazılacak · Bütün yollar `backend/src/main/java/com/kitaptakas/` altındadır.
 
 ## Temel dört ilke
 
 | Konu | Nerede | Ne gösterilir | Durum |
 |---|---|---|---|
-| **Kapsülleme** | `model/TemelVarlik.java` | Alanlar `private`, sadece getter var; id ve tarih dışarıdan değiştirilemez | ✅ |
-| | `dto/ApiCevap.java` | Alanlar `private final`, constructor `private`; nesne sadece `basari()` / `hata()` ile oluşur | ✅ |
-| | `model/Takas.java` | Durum `setDurum()` ile değil `kabulEt()` / `reddet()` ile değişir, kural sınıfın içinde | ⏳ |
+| **Kapsülleme** | `model/Takas.java` | `durum` alanının setter'ı yok. Durum `kabulEt()` / `reddet()` / `iptalEt()` / `tamamla()` ile değişir; yanlış geçişte hata fırlatılır | ✅ |
+| | `model/Topluluk.java` | `getUyeler()` değiştirilemez küme döner; üye sadece `uyeEkle()` / `uyeCikar()` ile değişir | ✅ |
+| | `model/RafKaydi.java` | Puan 1–5 dışında verilemez, kontrol `puanVer()` içinde | ✅ |
+| | `model/TemelVarlik.java` | `id` ve tarih için setter yok | ✅ |
+| | `dto/ApiCevap.java` | Constructor `private`; nesne sadece `basari()` / `hata()` ile oluşur | ✅ |
 | **Kalıtım** | `model/TemelVarlik.java` | Bütün entity'ler bundan türer, `id` ve `olusturmaTarihi` miras alınır | ✅ |
+| | `model/TemelPaylasim.java` | **Çok seviyeli:** `TemelVarlik → TemelPaylasim → Gonderi / Yorum` | ✅ |
 | | `istisna/UygulamaHatasi.java` | `RuntimeException`'dan türer; 3 hata sınıfı da bundan türer | ✅ |
-| **Soyutlama** | `model/TemelVarlik.java` | `abstract` sınıf, nesnesi oluşturulamaz | ✅ |
+| **Soyutlama** | `model/TemelVarlik.java`, `model/TemelPaylasim.java` | `abstract` sınıflar, nesneleri oluşturulamaz | ✅ |
 | | `istisna/UygulamaHatasi.java` | `abstract getHttpDurumu()`: gövdesi yok, alt sınıflar yazar | ✅ |
 | **Çok biçimlilik** | `istisna/GlobalHataYakalayici.java` | `hata.getHttpDurumu()` çağrılır; 404 / 400 / 403 hatanın gerçek türüne göre seçilir | ✅ |
 | | `servis/DepolamaServisi.java` | Arayüz tipinde değişken, çalışma anında Supabase uygulaması çalışır | ⏳ |
@@ -25,15 +28,22 @@
 |---|---|---|---|
 | **Arayüz (interface)** | `repository/*Repository.java` | Spring Data `JpaRepository` arayüzünden türeyen arayüzler | ⏳ |
 | | `servis/DepolamaServisi.java` | Kendi arayüzümüz; `SupabaseDepolamaServisi` bunu uygular | ⏳ |
-| **Override (ezme)** | `istisna/KayitBulunamadiHatasi.java` (ve diğer 2 hata) | `@Override getHttpDurumu()` | ✅ |
+| **Override (ezme)** | `model/TemelVarlik.java` | `Object` sınıfının `equals()` ve `hashCode()` metotları | ✅ |
+| | `istisna/KayitBulunamadiHatasi.java` (ve diğer 2 hata) | `@Override getHttpDurumu()` | ✅ |
 | **Overloading (aşırı yükleme)** | `dto/ApiCevap.java` | `basari(veri)` ve `basari(mesaj, veri)` | ✅ |
-| **Constructor / super** | `istisna/KayitBulunamadiHatasi.java` | `super(mesaj)` ile üst sınıfın constructor'ı çağrılır | ✅ |
+| **Constructor / super** | `model/Gonderi.java`, `model/Yorum.java` | `super(yazar, icerik)` ile üst sınıfın constructor'ı çağrılır | ✅ |
+| | `istisna/KayitBulunamadiHatasi.java` | `super(mesaj)` | ✅ |
 | **Generic** | `dto/ApiCevap.java` | `ApiCevap<T>`: her cevapta farklı veri tipi | ✅ |
-| **Static** | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
-| | `istisna/GlobalHataYakalayici.java` | `private static final Logger` | ✅ |
-| **final** | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
-| **Erişim belirleyiciler** | `model/TemelVarlik.java` | `private` alanlar, `protected kayitOncesi()`, `public` getter'lar | ✅ |
-| **Enum** | `model/TakasDurumu.java` | `BEKLIYOR, KABUL, RED, IPTAL, TAMAMLANDI` | ⏳ |
-| **Kompozisyon / ilişki** | `model/Takas.java` | Takas, iki `Kopya` ve iki `Kullanici` nesnesi içerir | ⏳ |
-| **Koleksiyonlar** | `servis/*` | `List`, `Map` kullanımı | ✅ (`SaglikController`'da `Map`) |
-| **İstisna yönetimi** | `istisna/` paketi | Özel hata sınıfları, `throw`, merkezi yakalama | ✅ |
+| **Static** | `model/AyinKitabiOyu.java` | `static buAyinDonemi()`: nesne oluşturmadan çağrılır | ✅ |
+| | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
+| **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
+| | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
+| **Erişim belirleyiciler** | `model/TemelPaylasim.java` | `protected` constructor (sadece alt sınıflar), `private` alanlar, `public` getter'lar | ✅ |
+| | `model/Takas.java` | `private durumOlmali()`: sınıf içi yardımcı metot | ✅ |
+| **Enum** | `model/TakasDurumu.java` | 5 sabit + `sonlandiMi()` metodu | ✅ |
+| | `model/KopyaDurumu.java`, `model/RafDurumu.java` | Alanı ve constructor'ı olan enum (`getAciklama()`) | ✅ |
+| **Kompozisyon / ilişki** | `model/Takas.java` | Takas, iki `Kopya` ve iki `Kullanici` nesnesi içerir | ✅ |
+| | `model/Kopya.java` | Kopya bir `Kitap`'a ve bir `Kullanici`'ya bağlı | ✅ |
+| **Koleksiyonlar** | `model/Topluluk.java` | `Set<Kullanici> uyeler` (aynı kişi iki kez eklenemez) | ✅ |
+| | `servis/*` | `List`, `Map` kullanımı | ⏳ |
+| **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
