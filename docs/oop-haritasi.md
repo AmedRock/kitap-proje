@@ -11,7 +11,7 @@
 |---|---|---|---|
 | **Kapsülleme** | `model/Takas.java` | `durum` alanının setter'ı yok. Durum `kabulEt()` / `reddet()` / `iptalEt()` / `tamamla()` ile değişir; yanlış geçişte hata fırlatılır | ✅ |
 | | `model/Topluluk.java` | `getUyeler()` değiştirilemez küme döner; üye sadece `uyeEkle()` / `uyeCikar()` ile değişir | ✅ |
-| | `model/RafKaydi.java` | Puan 1–5 dışında verilemez, kontrol `puanVer()` içinde | ✅ |
+| | `model/RafKaydi.java` | Puan 1–5 dışında ve "Okudum" listesi dışında verilemez, kontrol `puanVer()` içinde; listeden çıkan kitabın puanı `durumDegistir()` içinde silinir | ✅ |
 | | `model/TemelVarlik.java` | `id` ve tarih için setter yok | ✅ |
 | | `dto/ApiCevap.java` | Constructor `private`; nesne sadece `basari()` / `hata()` ile oluşur | ✅ |
 | **Kalıtım** | `model/TemelVarlik.java` | Bütün entity'ler bundan türer, `id` ve `olusturmaTarihi` miras alınır | ✅ |
@@ -42,7 +42,7 @@
 | **Generic** | `dto/ApiCevap.java` | `ApiCevap<T>`: her cevapta farklı veri tipi | ✅ |
 | **Static** | `model/AyinKitabiOyu.java` | `static buAyinDonemi()`: nesne oluşturmadan çağrılır | ✅ |
 | | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
-| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()`: entity'yi DTO'ya çevirir | ✅ |
+| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java`, `dto/RafKaydiCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()` / `kayittan()`: entity'yi DTO'ya çevirir | ✅ |
 | **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
 | | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
 | **record (değişmez nesne)** | `dto/KayitIstek.java`, `dto/KullaniciCevap.java` (bütün DTO'lar) | Alanlar, constructor ve okuma metotları otomatik; nesne oluştuktan sonra değişmez | ✅ |
@@ -55,12 +55,15 @@
 | | `model/Kopya.java` | Kopya bir `Kitap`'a ve bir `Kullanici`'ya bağlı | ✅ |
 | | `dto/KopyaCevap.java` | Cevabın içinde bir `KitapCevap` nesnesi var | ✅ |
 | | `dto/TakasCevap.java` | Cevabın içinde iki `KopyaCevap` var (istenen ve teklif edilen), onların içinde de `KitapCevap` | ✅ |
+| | `dto/KitapDegerlendirmeleriCevap.java` | İçinde `List<DegerlendirmeCevap>` var | ✅ |
 | **Koleksiyonlar** | `model/Topluluk.java` | `Set<Kullanici> uyeler` (aynı kişi iki kez eklenemez) | ✅ |
 | | `servis/KopyaServisi.java` | `List<KopyaCevap>` listeler; `durumlariListele()` bir `Map` (`LinkedHashMap`, sırayı korur) döner | ✅ |
 | | `servis/KitapServisi.java` | Spring bütün kaynakları `List<KitapBilgiServisi>` olarak verir (`@Order` sırasıyla) | ✅ |
+| | `servis/RafServisi.java` → `rafOzeti()` | `EnumMap<RafDurumu, Integer>`: anahtarı enum olan Map, her listede kaç kitap var | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
 | | `servis/KullaniciServisi.java` | Şifre yanlışsa `throw new HataliGirisHatasi(...)` → 401 | ✅ |
 | | `servis/KopyaServisi.java` | Başkasının kopyasını değiştirmeye çalışınca `throw new YetkisizIslemHatasi(...)` → 403 | ✅ |
+| | `servis/RafServisi.java` | Aynı kitabı rafa ikinci kez ekleme → 400, başkasının raf kaydını değiştirme → 403. Puan kuralı `RafKaydi.puanVer()` içinde | ✅ |
 | | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural) | ✅ |
 | | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
 | | `servis/GoogleKitapBilgiServisi.java` | Bilerek yakalanan ikinci yer: Google cevap vermezse (zaman aşımı, 429) `catch (RestClientException)` ile boş döner, sıradaki kaynağa geçilir | ✅ |

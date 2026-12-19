@@ -10,6 +10,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -51,6 +52,14 @@ public class GlobalHataYakalayici {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiCevap.hata("İstek verisi okunamadı"));
+    }
+
+    /** Adresteki değer yanlış tipteyse: /api/kopyalar/abc veya /api/raf?durum=YANLIS */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiCevap<Void>> yanlisTipiYakala(MethodArgumentTypeMismatchException hata) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiCevap.hata("Adresteki '" + hata.getName() + "' değeri geçersiz"));
     }
 
     /** Olmayan bir adrese istek gelirse. */

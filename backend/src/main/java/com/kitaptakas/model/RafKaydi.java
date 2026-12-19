@@ -16,7 +16,8 @@ import jakarta.persistence.UniqueConstraint;
  *
  * OOP:
  * - Kalıtım: TemelVarlik'tan türer.
- * - Kapsülleme: puan 1–5 dışında olamaz, kontrol puanVer() içindedir.
+ * - Kapsülleme: puan 1–5 dışında olamaz ve sadece "Okudum" listesindeki kitaba verilir.
+ *   Kontrol puanVer() içindedir. Kitap "Okudum"dan çıkarılırsa puanı silinir.
  * - Static / final: EN_DUSUK_PUAN ve EN_YUKSEK_PUAN sabitleri.
  */
 @Entity
@@ -54,15 +55,30 @@ public class RafKaydi extends TemelVarlik {
         this.rafDurumu = rafDurumu;
     }
 
+    /** Kitap başka listeye taşınır. "Okudum"dan çıkan kitabın puanı silinir. */
     public void durumDegistir(RafDurumu yeniDurum) {
         this.rafDurumu = yeniDurum;
+        if (yeniDurum != RafDurumu.OKUDUM) {
+            this.puan = null;
+        }
     }
 
     public void puanVer(int puan) {
+        if (rafDurumu != RafDurumu.OKUDUM) {
+            throw new GecersizIslemHatasi("Sadece okuduğunuz kitaplara puan verebilirsiniz");
+        }
         if (puan < EN_DUSUK_PUAN || puan > EN_YUKSEK_PUAN) {
             throw new GecersizIslemHatasi("Puan " + EN_DUSUK_PUAN + " ile " + EN_YUKSEK_PUAN + " arasında olmalı.");
         }
         this.puan = puan;
+    }
+
+    public void puaniKaldir() {
+        this.puan = null;
+    }
+
+    public boolean sahibiMi(Kullanici kullanici) {
+        return this.kullanici.equals(kullanici);
     }
 
     public void yorumYaz(String yorum) {
