@@ -1,0 +1,18 @@
+/* Geçici temel stiller. Tasarım kararından sonra değişecek. */
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #222;
+  background: #fafafa;
+}
+
+.sayfa {
+  max-width: 720px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.hata {
+  color: #b00020;
+}

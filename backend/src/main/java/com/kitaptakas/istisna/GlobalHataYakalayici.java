@@ -1,0 +1,73 @@
+package com.kitaptakas.istisna;
+
+import com.kitaptakas.dto.ApiCevap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+/**
+ * Bütün controller'larda fırlatılan hataları tek bir yerde yakalar
+ * ve ApiCevap formatında anlaşılır bir cevaba çevirir.
+ * Böylece controller ve servislerde try-catch yazmaya gerek kalmaz.
+ */
+@RestControllerAdvice
+public class GlobalHataYakalayici {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalHataYakalayici.class);
+
+    /**
+     * Projenin kendi hataları.
+     * Çok biçimlilik: hata.getHttpDurumu() hatanın gerçek türüne göre
+     * 404, 400 veya 403 döner.
+     */
+    @ExceptionHandler(UygulamaHatasi.class)
+    public ResponseEntity<ApiCevap<Void>> uygulamaHatasiniYakala(UygulamaHatasi hata) {
+        return ResponseEntity
+                .status(hata.getHttpDurumu())
+                .body(ApiCevap.hata(hata.getMessage()));
+    }
+
+    /** @Valid ile kontrol edilen istek verisi kurallara uymazsa (boş alan, hatalı e-posta ...). */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiCevap<Void>> dogrulamaHatasiniYakala(MethodArgumentNotValidException hata) {
+        FieldError ilkHata = hata.getBindingResult().getFieldError();
+        String mesaj = (ilkHata != null) ? ilkHata.getDefaultMessage() : "Gönderilen bilgiler geçersiz";
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiCevap.hata(mesaj));
+    }
+
+    /** İstek gövdesi okunamazsa (bozuk JSON, yanlış veri tipi). */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiCevap<Void>> okunamayanIstegiYakala(HttpMessageNotReadableException hata) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiCevap.hata("İstek verisi okunamadı"));
+    }
+
+    /** Olmayan bir adrese istek gelirse. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiCevap<Void>> olmayanAdresiYakala(NoResourceFoundException hata) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiCevap.hata("Böyle bir adres yok"));
+    }
+
+    /** Beklenmeyen bütün hatalar. Ayrıntı kullanıcıya gösterilmez, sadece loga yazılır. */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiCevap<Void>> beklenmeyenHatayiYakala(Exception hata) {
+        log.error("Beklenmeyen hata", hata);
+
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiCevap.hata("Sunucuda beklenmeyen bir hata oluştu"));
+    }
+}

@@ -1,0 +1,18 @@
+# Gizli bilgiler - asla git'e gönderilmez
+.env
+.env.local
+
+# Backend (Maven)
+backend/target/
+
+# Frontend (Node)
+node_modules/
+frontend/dist/
+
+# Editörler
+.idea/
+*.iml
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
