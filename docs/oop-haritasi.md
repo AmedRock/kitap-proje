@@ -42,23 +42,25 @@
 | **Generic** | `dto/ApiCevap.java` | `ApiCevap<T>`: her cevapta farklı veri tipi | ✅ |
 | **Static** | `model/AyinKitabiOyu.java` | `static buAyinDonemi()`: nesne oluşturmadan çağrılır | ✅ |
 | | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
-| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()`: entity'yi DTO'ya çevirir | ✅ |
+| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()`: entity'yi DTO'ya çevirir | ✅ |
 | **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
 | | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
 | **record (değişmez nesne)** | `dto/KayitIstek.java`, `dto/KullaniciCevap.java` (bütün DTO'lar) | Alanlar, constructor ve okuma metotları otomatik; nesne oluştuktan sonra değişmez | ✅ |
 | **Erişim belirleyiciler** | `model/TemelPaylasim.java` | `protected` constructor (sadece alt sınıflar), `private` alanlar, `public` getter'lar | ✅ |
 | | `model/Takas.java` | `private durumOlmali()`: sınıf içi yardımcı metot | ✅ |
-| **Enum** | `model/TakasDurumu.java` | 5 sabit + `sonlandiMi()` metodu | ✅ |
+| **Enum** | `model/TakasDurumu.java` | 5 sabit + `sonlandiMi()` metodu; `dto/TakasCevap.java` içinde `bitti` alanı bununla hesaplanır | ✅ |
 | | `model/KopyaDurumu.java`, `model/RafDurumu.java` | Alanı ve constructor'ı olan enum (`getAciklama()`) | ✅ |
 | | `servis/KopyaServisi.java` → `durumlariListele()` | `KopyaDurumu.values()` ile bütün sabitler döngüde gezilir | ✅ |
 | **Kompozisyon / ilişki** | `model/Takas.java` | Takas, iki `Kopya` ve iki `Kullanici` nesnesi içerir | ✅ |
 | | `model/Kopya.java` | Kopya bir `Kitap`'a ve bir `Kullanici`'ya bağlı | ✅ |
 | | `dto/KopyaCevap.java` | Cevabın içinde bir `KitapCevap` nesnesi var | ✅ |
+| | `dto/TakasCevap.java` | Cevabın içinde iki `KopyaCevap` var (istenen ve teklif edilen), onların içinde de `KitapCevap` | ✅ |
 | **Koleksiyonlar** | `model/Topluluk.java` | `Set<Kullanici> uyeler` (aynı kişi iki kez eklenemez) | ✅ |
 | | `servis/KopyaServisi.java` | `List<KopyaCevap>` listeler; `durumlariListele()` bir `Map` (`LinkedHashMap`, sırayı korur) döner | ✅ |
 | | `servis/KitapServisi.java` | Spring bütün kaynakları `List<KitapBilgiServisi>` olarak verir (`@Order` sırasıyla) | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
 | | `servis/KullaniciServisi.java` | Şifre yanlışsa `throw new HataliGirisHatasi(...)` → 401 | ✅ |
 | | `servis/KopyaServisi.java` | Başkasının kopyasını değiştirmeye çalışınca `throw new YetkisizIslemHatasi(...)` → 403 | ✅ |
+| | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural) | ✅ |
 | | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
 | | `servis/GoogleKitapBilgiServisi.java` | Bilerek yakalanan ikinci yer: Google cevap vermezse (zaman aşımı, 429) `catch (RestClientException)` ile boş döner, sıradaki kaynağa geçilir | ✅ |
