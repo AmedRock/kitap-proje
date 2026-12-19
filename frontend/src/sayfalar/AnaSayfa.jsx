@@ -1,10 +1,13 @@
-// Geçici ana sayfa: backend ile bağlantıyı test eder.
-// Gerçek tasarım geldiğinde bu sayfa değişecek.
+// Ana sayfa: karşılama + backend bağlantı kontrolü.
+// Kitap ve takas listeleri eklenince burası değişecek.
 
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { saglikDurumunuGetir } from '../api/saglikApi'
+import { useOturum } from '../bilesenler/OturumBaglami'
 
 function AnaSayfa() {
+  const { kullanici, girisYapildi } = useOturum()
   const [durum, setDurum] = useState(null)
   const [hata, setHata] = useState(null)
 
@@ -17,6 +20,15 @@ function AnaSayfa() {
   return (
     <main className="sayfa">
       <h1>Kitap Okuma ve Takas Platformu</h1>
+
+      {girisYapildi ? (
+        <p>Hoş geldin, {kullanici.adSoyad}.</p>
+      ) : (
+        <p>
+          Kitaplarını takas etmek için <Link to="/giris">giriş yap</Link> ya da{' '}
+          <Link to="/kayit">kayıt ol</Link>.
+        </p>
+      )}
 
       <h2>Bağlantı durumu</h2>
       {hata && <p className="hata">Backend'e ulaşılamadı: {hata}</p>}

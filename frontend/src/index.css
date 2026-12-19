@@ -7,12 +7,105 @@ body {
   background: #fafafa;
 }
 
+a {
+  color: #1d4ed8;
+}
+
 .sayfa {
   max-width: 720px;
   margin: 40px auto;
   padding: 0 16px;
 }
 
+.sayfa.dar {
+  max-width: 400px;
+}
+
 .hata {
   color: #b00020;
+}
+
+.basari {
+  color: #15803d;
+}
+
+/* Menü */
+.menu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.menu-logo {
+  font-weight: 700;
+  color: #222;
+  text-decoration: none;
+}
+
+.menu-baglantilar {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.menu-baglantilar a {
+  text-decoration: none;
+}
+
+.menu-baglantilar a.active {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.baglanti-dugme {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+/* Formlar */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.form small {
+  color: #666;
+}
+
+.form input {
+  padding: 8px 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.form button {
+  padding: 10px;
+  font-size: 16px;
+  border: none;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: #fff;
+  cursor: pointer;
+}
+
+.form button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
