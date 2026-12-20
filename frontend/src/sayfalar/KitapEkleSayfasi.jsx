@@ -5,6 +5,7 @@
 //   3. Kopya bilgisi (durum, açıklama, isteğe bağlı fotoğraf) girilir → kopya eklenir
 // Backend akışı KitapController.java başındaki yorumda.
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { isbnIleBul, kitapEkle } from '../api/kitapApi'
@@ -19,7 +20,12 @@ function KitapEkleSayfasi() {
 
   return (
     <main className="sayfa dar">
-      <h1>Kitap ekle</h1>
+      <SayfaBasligi baslik="Kitap ekle" cizim="raf" />
+      <ol className="adimlar">
+        <li className={!kitap ? 'aktif' : ''}>ISBN</li>
+        <li className={kitap && !kitap.id ? 'aktif' : ''}>Kitap bilgileri</li>
+        <li className={kitap?.id ? 'aktif' : ''}>Kopyan</li>
+      </ol>
 
       {kitap === null && <IsbnAdimi kitapBulundu={setKitap} />}
 

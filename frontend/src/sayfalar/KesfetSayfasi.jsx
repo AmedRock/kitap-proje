@@ -4,6 +4,8 @@
 //   "Bütün kitaplar"       → sistemdeki bütün eserler (rafa eklemek için; ad/yazar, tür filtresi)
 // Bir kitaba tıklayınca kitap sayfası açılır, takas teklifi ve rafa ekleme oradan yapılır.
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
+import { Search, ArrowLeftRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { kitaplariAra, turleriGetir } from '../api/kitapApi'
@@ -16,7 +18,8 @@ import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 function KesfetSayfasi() {
   const { kullanici } = useOturum()
 
-  const [gorunum, setGorunum] = useState('kopyalar') // 'kopyalar' ya da 'kitaplar'
+  const [filtre, setFiltre] = useState({ gorunum: 'kopyalar', arama: '', tur: '', sehir: '' })
+  const gorunum = filtre.gorunum
   const [arama, setArama] = useState('')
   const [tur, setTur] = useState('')
   const [sehir, setSehir] = useState('')
@@ -33,24 +36,25 @@ function KesfetSayfasi() {
       .catch(() => {}) // tür listesi gelmezse filtre boş kalır, sayfa yine çalışır
   }, [])
 
-  // Görünüm değişince ya da ilk açılışta liste yüklenir.
-  // Arama kutusu yazarken her harfte istek atmasın diye "Ara" düğmesine basılınca da yüklenir.
+  // Sadece uygulanan filtreler değişince ara. Önceki sekmenin geç gelen cevabını gösterme.
   useEffect(() => {
-    ara()
-  }, [gorunum])
+    let gecerli = true
+    const istek = filtre.gorunum === 'kopyalar'
+      ? kopyalariAra(filtre.arama, filtre.tur, filtre.sehir)
+      : kitaplariAra(filtre.arama, filtre.tur)
 
-  async function ara() {
+    istek
+      .then((liste) => { if (gecerli) setSonuclar(liste) })
+      .catch((err) => { if (gecerli) setHata(err.message) })
+      .finally(() => { if (gecerli) setYukleniyor(false) })
+
+    return () => { gecerli = false }
+  }, [filtre])
+
+  function ara(gorunum) {
     setYukleniyor(true)
     setHata(null)
-    try {
-      const liste =
-        gorunum === 'kopyalar' ? await kopyalariAra(arama, tur, sehir) : await kitaplariAra(arama, tur)
-      setSonuclar(liste)
-    } catch (err) {
-      setHata(err.message)
-    } finally {
-      setYukleniyor(false)
-    }
+    setFiltre({ gorunum, arama, tur, sehir })
   }
 
   // Sekme değişince eski liste hemen silinir. Silinmezse yeni sekme bir an eski listeyi
@@ -58,22 +62,22 @@ function KesfetSayfasi() {
   function gorunumDegistir(yeniGorunum) {
     if (yeniGorunum === gorunum) return
     setSonuclar([])
-    setYukleniyor(true)
-    setGorunum(yeniGorunum)
+    ara(yeniGorunum)
   }
 
   function formGonderildi(olay) {
     olay.preventDefault()
-    ara()
+    ara(gorunum)
   }
 
   return (
     <main className="sayfa genis">
-      <h1>Keşfet</h1>
+      <SayfaBasligi baslik="Keşfet" cizim="takas" />
 
       <div className="sekmeler">
         <button
           type="button"
+          aria-pressed={gorunum === 'kopyalar'}
           className={gorunum === 'kopyalar' ? 'sekme secili' : 'sekme'}
           onClick={() => gorunumDegistir('kopyalar')}
         >
@@ -81,6 +85,7 @@ function KesfetSayfasi() {
         </button>
         <button
           type="button"
+          aria-pressed={gorunum === 'kitaplar'}
           className={gorunum === 'kitaplar' ? 'sekme secili' : 'sekme'}
           onClick={() => gorunumDegistir('kitaplar')}
         >
@@ -88,10 +93,10 @@ function KesfetSayfasi() {
         </button>
       </div>
 
-      <form className="filtre" onSubmit={formGonderildi}>
-        <input placeholder="Kitap adı ya da yazar" value={arama} onChange={(e) => setArama(e.target.value)} />
+      <form className="filtre kitap-arama" onSubmit={formGonderildi}>
+        <input aria-label="Kitap adı ya da yazar" placeholder="Kitap adı ya da yazar" value={arama} onChange={(e) => setArama(e.target.value)} />
 
-        <select value={tur} onChange={(e) => setTur(e.target.value)}>
+        <select aria-label="Kitap türü" value={tur} onChange={(e) => setTur(e.target.value)}>
           <option value="">Bütün türler</option>
           {turler.map((t) => (
             <option key={t} value={t}>
@@ -102,11 +107,11 @@ function KesfetSayfasi() {
 
         {/* Şehir sadece kopyalarda anlamlı: kitabın sahibinin şehri */}
         {gorunum === 'kopyalar' && (
-          <input placeholder="Şehir" value={sehir} onChange={(e) => setSehir(e.target.value)} />
+          <input aria-label="Şehir" placeholder="Şehir" value={sehir} onChange={(e) => setSehir(e.target.value)} />
         )}
 
         <button type="submit" className="dugme">
-          Ara
+          <Search size={18} /> Ara
         </button>
       </form>
 
@@ -118,7 +123,7 @@ function KesfetSayfasi() {
       />
 
       {!yukleniyor && !hata && (
-        <div className="kart-liste">
+        <div className={gorunum === 'kopyalar' ? 'kart-liste' : 'kitap-izgarasi'}>
           {gorunum === 'kopyalar'
             ? sonuclar.map((kopya) => (
                 <KopyaKarti key={kopya.id} kopya={kopya}>
@@ -126,7 +131,7 @@ function KesfetSayfasi() {
                     <span className="soluk">Senin kitabın</span>
                   ) : (
                     <Link to={'/kitap/' + kopya.kitap.id} className="dugme">
-                      Takas teklif et
+                      <ArrowLeftRight size={17} /> Takas teklif et
                     </Link>
                   )}
                 </KopyaKarti>
@@ -145,7 +150,7 @@ function KesfetSayfasi() {
 // "Bütün kitaplar" görünümünde tek kitap
 function KitapSatiri({ kitap }) {
   return (
-    <div className="kart">
+    <div className="eser">
       <KitapKapagi adres={kitap.kapakUrl} ad={kitap.ad} />
       <div className="kart-icerik">
         <Link to={'/kitap/' + kitap.id} className="kart-baslik">

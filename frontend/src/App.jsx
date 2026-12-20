@@ -2,7 +2,8 @@
 // Giriş gerektiren sayfalar <KorumaliSayfa> ile sarılır.
 // Yeni sayfa eklerken: sayfalar/ içine dosyayı yaz, buraya bir <Route> ekle.
 
-import { Navigate, Route, Routes } from 'react-router'
+import { useEffect } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import KorumaliSayfa from './bilesenler/KorumaliSayfa'
 import Menu from './bilesenler/Menu'
 import AnaSayfa from './sayfalar/AnaSayfa'
@@ -34,6 +35,13 @@ const KORUMALI_SAYFALAR = [
 ]
 
 function App() {
+  const { pathname } = useLocation()
+
+  // Uzun bir listeden detaya geçince yeni sayfa en üstten açılsın.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
   return (
     <>
       <Menu />

@@ -9,10 +9,13 @@ function ProfilSayfasi() {
 
   return (
     <main className="sayfa dar">
-      <h1>Profilim</h1>
-      <p>
-        <strong>@{kullanici.kullaniciAdi}</strong> · {kullanici.eposta}
-      </p>
+      <div className="profil-basligi">
+        <span className="avatar">{kullanici.kullaniciAdi[0]}</span>
+        <div>
+          <h1>Profilim</h1>
+          <strong>@{kullanici.kullaniciAdi}</strong> · {kullanici.eposta}
+        </div>
+      </div>
 
       <ProfilFormu />
       <SifreFormu />

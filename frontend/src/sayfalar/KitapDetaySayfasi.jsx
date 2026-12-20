@@ -3,6 +3,7 @@
 //   2. Bu kitabın takasa açık kopyaları; başkasının kopyasına takas teklifi gönderilir
 //   3. Okuyanların puanları ve yorumları
 
+import { BookmarkPlus, ArrowLeftRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
@@ -109,7 +110,7 @@ function RafaEkleFormu({ kitapId }) {
 
   return (
     <div className="satir">
-      <select value={secilen} onChange={(e) => setSecilen(e.target.value)}>
+      <select aria-label="Okuma durumu" value={secilen} onChange={(e) => setSecilen(e.target.value)}>
         {Object.entries(durumlar).map(([anahtar, aciklama]) => (
           <option key={anahtar} value={anahtar}>
             {aciklama}
@@ -117,7 +118,7 @@ function RafaEkleFormu({ kitapId }) {
         ))}
       </select>
       <button type="button" className="dugme" onClick={ekle}>
-        Rafa ekle
+        <BookmarkPlus size={17} /> Rafa ekle
       </button>
       {mesaj && (
         <span className="basari">
@@ -172,7 +173,7 @@ function TakasTeklifFormu({ istenenKopyaId }) {
   if (!acik) {
     return (
       <button type="button" className="dugme" onClick={formuAc}>
-        Takas teklif et
+        <ArrowLeftRight size={17} /> Takas teklif et
       </button>
     )
   }

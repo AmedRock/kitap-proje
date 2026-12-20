@@ -42,47 +42,50 @@ function KayitSayfasi() {
   }
 
   return (
-    <main className="sayfa dar">
-      <h1>Kayıt ol</h1>
+    <main className="uyelik">
+      <div className="uyelik-ic">
+        <h1>Kayıt ol</h1>
+        <p className="soluk">Kitaplarını paylaşmak için hesabını oluştur.</p>
 
-      <form className="form" onSubmit={formGonderildi}>
-        <label>
-          Ad soyad
-          <input name="adSoyad" value={form.adSoyad} onChange={alanDegisti} required />
-        </label>
+        <form className="form kayit" onSubmit={formGonderildi}>
+          <label>
+            Ad soyad
+            <input name="adSoyad" value={form.adSoyad} onChange={alanDegisti} required />
+          </label>
 
-        <label>
-          Kullanıcı adı
-          <input name="kullaniciAdi" value={form.kullaniciAdi} onChange={alanDegisti} required />
-          <small>3-30 karakter; harf, rakam, nokta ve alt çizgi</small>
-        </label>
+          <label>
+            Kullanıcı adı
+            <input name="kullaniciAdi" value={form.kullaniciAdi} onChange={alanDegisti} required />
+            <small>3–30 karakter. Harf, rakam, nokta ve alt çizgi kullanabilirsin.</small>
+          </label>
 
-        <label>
-          E-posta
-          <input type="email" name="eposta" value={form.eposta} onChange={alanDegisti} required />
-        </label>
+          <label>
+            E-posta
+            <input placeholder="ornek@eposta.com" autoComplete="email" type="email" name="eposta" value={form.eposta} onChange={alanDegisti} required />
+          </label>
 
-        <label>
-          Şifre
-          <input type="password" name="sifre" value={form.sifre} onChange={alanDegisti} required />
-          <small>En az 6 karakter</small>
-        </label>
+          <label>
+            Şifre
+            <input autoComplete="new-password" type="password" name="sifre" value={form.sifre} onChange={alanDegisti} required />
+            <small>En az 6 karakter</small>
+          </label>
 
-        <label>
-          Şehir (isteğe bağlı)
-          <input name="sehir" value={form.sehir} onChange={alanDegisti} />
-        </label>
+          <label>
+            Şehir (isteğe bağlı)
+            <input name="sehir" value={form.sehir} onChange={alanDegisti} />
+          </label>
 
-        {hata && <p className="hata">{hata}</p>}
+          {hata && <p className="hata">{hata}</p>}
 
-        <button type="submit" disabled={bekleniyor}>
-          {bekleniyor ? 'Kaydediliyor...' : 'Kayıt ol'}
-        </button>
-      </form>
+          <button type="submit" disabled={bekleniyor}>
+            {bekleniyor ? 'Kaydediliyor...' : 'Kayıt ol'}
+          </button>
+        </form>
 
-      <p>
-        Zaten hesabın var mı? <Link to="/giris">Giriş yap</Link>
-      </p>
+        <p>
+          Zaten hesabın var mı? <Link to="/giris">Giriş yap</Link>
+        </p>
+      </div>
     </main>
   )
 }

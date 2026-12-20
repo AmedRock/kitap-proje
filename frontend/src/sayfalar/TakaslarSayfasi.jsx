@@ -5,6 +5,8 @@
 //   KABUL (iki taraf da) → Tamamla (kitaplar el değiştirir)
 //   RED, IPTAL, TAMAMLANDI → bitti, düğme yok
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
+import { ArrowLeftRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { gelenTakaslariGetir, gidenTakaslariGetir, takasIslemiYap } from '../api/takasApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
@@ -46,18 +48,18 @@ function TakaslarSayfasi() {
 
   return (
     <main className="sayfa">
-      <h1>Takaslarım</h1>
+      <SayfaBasligi baslik="Takaslarım" cizim="takas" />
 
       <div className="sekmeler">
-        <button type="button" className={sekme === 'gelen' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('gelen')}>
+        <button type="button" aria-pressed={sekme === 'gelen'} className={sekme === 'gelen' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('gelen')}>
           Bana gelen teklifler
         </button>
-        <button type="button" className={sekme === 'giden' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('giden')}>
+        <button type="button" aria-pressed={sekme === 'giden'} className={sekme === 'giden' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('giden')}>
           Gönderdiğim teklifler
         </button>
       </div>
 
-      <YuklemeDurumu yukleniyor={yukleniyor} hata={hata} bos={takaslar.length === 0} bosMesaj="Teklif yok." />
+      <YuklemeDurumu yukleniyor={yukleniyor} hata={hata} bos={takaslar.length === 0} cizim="takas" bosMesaj="Bu listede henüz takas teklifi yok." />
 
       {!yukleniyor &&
         takaslar.map((takas) => (
@@ -96,7 +98,7 @@ function TakasKarti({ takas, gelenMi, takasDegisti }) {
       <div className="takas-kitaplar">
         {/* Takas bittiyse başlıklar geçmiş zamanla yazılır */}
         <TakasKitabi baslik={takas.durum === 'TAMAMLANDI' ? 'Verdiğin' : 'Vereceğin'} kopya={benimVerecegim} />
-        <span className="takas-ok">⇄</span>
+        <span className="takas-ok"><ArrowLeftRight /></span>
         <TakasKitabi baslik={takas.durum === 'TAMAMLANDI' ? 'Aldığın' : 'Alacağın'} kopya={benimAlacagim} />
       </div>
 

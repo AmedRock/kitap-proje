@@ -38,30 +38,33 @@ function GirisSayfasi() {
   }
 
   return (
-    <main className="sayfa dar">
-      <h1>Giriş yap</h1>
+    <main className="uyelik">
+      <div className="uyelik-ic">
+        <h1>Giriş yap</h1>
+        <p className="soluk">Kaldığın yerden okumaya devam et.</p>
 
-      <form className="form" onSubmit={formGonderildi}>
-        <label>
-          E-posta
-          <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} required />
-        </label>
+        <form className="form" onSubmit={formGonderildi}>
+          <label>
+            E-posta
+            <input placeholder="ornek@eposta.com" autoComplete="email" type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} required />
+          </label>
 
-        <label>
-          Şifre
-          <input type="password" value={sifre} onChange={(e) => setSifre(e.target.value)} required />
-        </label>
+          <label>
+            Şifre
+            <input autoComplete="current-password" type="password" value={sifre} onChange={(e) => setSifre(e.target.value)} required />
+          </label>
 
-        {hata && <p className="hata">{hata}</p>}
+          {hata && <p className="hata">{hata}</p>}
 
-        <button type="submit" disabled={bekleniyor}>
-          {bekleniyor ? 'Giriş yapılıyor...' : 'Giriş yap'}
-        </button>
-      </form>
+          <button type="submit" disabled={bekleniyor}>
+            {bekleniyor ? 'Giriş yapılıyor...' : 'Giriş yap'}
+          </button>
+        </form>
 
-      <p>
-        Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link>
-      </p>
+        <p>
+          Hesabın yok mu? <Link to="/kayit">Kayıt ol</Link>
+        </p>
+      </div>
     </main>
   )
 }

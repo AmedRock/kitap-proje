@@ -9,6 +9,8 @@
 //   ayda 1 oy, ay bitene kadar değiştirilebilir ya da geri alınabilir; eşitlikte ilk oyu alan kazanır.
 // Oy verme ve geri alma güncel durumu döner, o yüzden cevap doğrudan ekrana yazılır.
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
+import { Trophy, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { buAyinDurumunuGetir, gecmisAylariGetir, oyumuGeriAl, oyVer } from '../api/ayinKitabiApi'
@@ -63,7 +65,9 @@ function AyinKitabiSayfasi() {
 
   return (
     <main className="sayfa">
-      <h1>Ayın kitabı · {donemYaz(durum.donem)}</h1>
+      <SayfaBasligi baslik="Ayın kitabı" cizim="odul">
+        <span className="donem">{donemYaz(durum.donem)}</span>
+      </SayfaBasligi>
       <p className="soluk">
         Herkesin ayda bir oyu var. Ay bitene kadar oyunu değiştirebilir ya da geri alabilirsin. Bu ay toplam{' '}
         {durum.toplamOy} oy verildi.
@@ -74,7 +78,7 @@ function AyinKitabiSayfasi() {
         <div className="kart one-cikan">
           <KitapKapagi adres={durum.onde.kitap.kapakUrl} ad={durum.onde.kitap.ad} />
           <div className="kart-icerik">
-            <span className="etiket">Şu an önde</span>
+            <span className="etiket"><Trophy size={16} /> Şu an önde</span>
             <Link to={'/kitap/' + durum.onde.kitap.id} className="kart-baslik">
               {durum.onde.kitap.ad}
             </Link>
@@ -87,7 +91,7 @@ function AyinKitabiSayfasi() {
       )}
 
       {/* 2. Benim oyum */}
-      <div className="satir">
+      <div className="satir oyum">
         {benimSatirim ? (
           <>
             <span>
@@ -108,7 +112,7 @@ function AyinKitabiSayfasi() {
       <h2>Sıralama</h2>
       {durum.siralama.length === 0 && <p className="soluk">Henüz oy yok.</p>}
       {durum.siralama.map((satir, sira) => (
-        <div key={satir.kitap.id} className="secici-satir">
+        <div key={satir.kitap.id} className="secici-satir siralama">
           <span className="sira">{sira + 1}.</span>
           <KitapKapagi adres={satir.kitap.kapakUrl} ad={satir.kitap.ad} kucuk />
           <div className="kart-icerik">
@@ -128,7 +132,8 @@ function AyinKitabiSayfasi() {
 
       {/* 4. Listede olmayan bir kitaba oy */}
       <p>
-        <button type="button" className="baglanti-dugme" onClick={() => setKitapAraniyor(!kitapAraniyor)}>
+        <button type="button" className="dugme ikincil" onClick={() => setKitapAraniyor(!kitapAraniyor)}>
+          {!kitapAraniyor && <Search size={16} />}
           {kitapAraniyor ? 'Vazgeç' : 'Listede olmayan bir kitaba oy ver'}
         </button>
       </p>

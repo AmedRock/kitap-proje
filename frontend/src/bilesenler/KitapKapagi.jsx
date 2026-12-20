@@ -1,17 +1,25 @@
-// Kitap kapağı ya da kopyanın fotoğrafı. Resim yoksa gri bir kutu gösterir.
-// Boyut: normal, buyuk (kitap sayfası) ya da kucuk (listelerde satır içi).
-// Kullanım: <KitapKapagi adres={kopya.fotografUrl || kopya.kitap.kapakUrl} ad={kopya.kitap.ad} />
+// Fotoğraf ya da kapak yüklenemezse kitabın adından bir kapak oluşturur.
+import { useState } from 'react'
+import { BookOpen } from 'lucide-react'
 
 function KitapKapagi({ adres, ad, buyuk = false, kucuk = false }) {
+  const [bozukAdres, setBozukAdres] = useState(null)
   let sinif = 'kapak'
-  if (buyuk) sinif = 'kapak buyuk'
-  if (kucuk) sinif = 'kapak kucuk'
+  if (buyuk) sinif += ' buyuk'
+  if (kucuk) sinif += ' kucuk'
 
-  if (!adres) {
-    return <div className={sinif + ' bos'}>Resim yok</div>
+  if (adres && adres !== bozukAdres) {
+    return <img className={sinif} src={adres} alt={ad} onError={() => setBozukAdres(adres)} />
   }
 
-  return <img className={sinif} src={adres} alt={ad} />
+  // Aynı kitabın rengi listede ve detay sayfasında aynı kalır.
+  const renk = ad.length % 4
+  return (
+    <div className={sinif + ' cilt cilt-' + renk} aria-hidden="true">
+      {!kucuk && <span>{ad}</span>}
+      <BookOpen size={kucuk ? 17 : 25} strokeWidth={1.5} />
+    </div>
+  )
 }
 
 export default KitapKapagi

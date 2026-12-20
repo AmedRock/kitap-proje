@@ -4,6 +4,8 @@
 //   "Üye olduklarım"    → kullanıcının üye olduğu (ve kurduğu) topluluklar
 // Üstteki "Topluluk kur" düğmesi formu açar; kurulunca yeni topluluğun sayfasına gidilir.
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
+import { Search, Plus, UsersRound, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toplulukKur, topluluklariGetir, topluluklarimiGetir } from '../api/toplulukApi'
@@ -42,32 +44,33 @@ function TopluluklarSayfasi() {
 
   return (
     <main className="sayfa">
-      <div className="baslik-satiri">
-        <h1>Topluluklar</h1>
+      <SayfaBasligi baslik="Topluluklar" cizim="topluluk">
         <button type="button" className="dugme" onClick={() => setFormAcik(!formAcik)}>
+          {!formAcik && <Plus size={18} />}
           {formAcik ? 'Vazgeç' : 'Topluluk kur'}
         </button>
-      </div>
+      </SayfaBasligi>
 
       {formAcik && <ToplulukKurFormu />}
 
       <div className="sekmeler">
-        <button type="button" className={sekme === 'hepsi' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('hepsi')}>
+        <button type="button" aria-pressed={sekme === 'hepsi'} className={sekme === 'hepsi' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('hepsi')}>
           Bütün topluluklar
         </button>
-        <button type="button" className={sekme === 'benim' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('benim')}>
+        <button type="button" aria-pressed={sekme === 'benim'} className={sekme === 'benim' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('benim')}>
           Üye olduklarım
         </button>
       </div>
 
       {sekme === 'hepsi' && (
         <form className="filtre" onSubmit={aramaYap}>
-          <input placeholder="Topluluk adı" value={arama} onChange={(e) => setArama(e.target.value)} />
-          <button type="submit" className="dugme ikincil">Ara</button>
+          <input aria-label="Topluluk adı" placeholder="Topluluk adı" value={arama} onChange={(e) => setArama(e.target.value)} />
+          <button type="submit" className="dugme"><Search size={18} /> Ara</button>
         </form>
       )}
 
       <YuklemeDurumu
+        cizim="topluluk"
         yukleniyor={yukleniyor}
         hata={hata}
         bos={topluluklar.length === 0}
@@ -81,7 +84,8 @@ function TopluluklarSayfasi() {
 
 function ToplulukKarti({ topluluk }) {
   return (
-    <div className="kart">
+    <div className="kart topluluk">
+      <span className="grup-simgesi"><UsersRound /></span>
       <div className="kart-icerik">
         <Link to={'/topluluk/' + topluluk.id} className="kart-baslik">
           {topluluk.ad}
@@ -95,6 +99,7 @@ function ToplulukKarti({ topluluk }) {
           {topluluk.uyeMiyim && !topluluk.kurucuMuyum && <span className="etiket">Üyesin</span>}
         </div>
       </div>
+      <ChevronRight />
     </div>
   )
 }

@@ -1,0 +1,148 @@
+.ana-sayfa {
+  background: white;
+  min-height: calc(100vh - var(--menu-boyu));
+}
+
+.manset {
+  background:
+    linear-gradient(105deg, #f7fbffab, #f5faff77 32%, transparent 56%),
+    url('/okur.webp') center / cover;
+  display: grid;
+  align-items: center;
+  min-height: clamp(470px, 42.54vw, 820px);
+  padding-block: 44px 6vw;
+}
+
+.manset-ic {
+  width: var(--icerik);
+  margin-inline: auto;
+}
+
+.manset h1 {
+  margin: 0;
+  width: 54%;
+  font-size: clamp(60px, 6.45vw, 114px);
+  letter-spacing: -.042em;
+  word-spacing: .035em;
+  line-height: 1.02;
+  font-weight: 610;
+}
+
+.manset h1 em {
+  color: #224dc7;
+  font-weight: 540;
+}
+
+.manset p {
+  font-size: clamp(17px, 1.38vw, 23px);
+  max-width: min(43%, 24em);
+  line-height: 1.55;
+  margin: 24px 0 0;
+  color: #273b60;
+  text-wrap: pretty;
+}
+
+.manset .satir {
+  margin-top: 32px;
+  gap: 14px;
+}
+
+.manset .dugme {
+  padding: 0 28px;
+  min-height: 54px;
+  font-size: 17px;
+  gap: 18px;
+  box-shadow: 0 5px 14px #183c921f;
+}
+
+.manset .ikincil {
+  background: #ffffffa8;
+  color: var(--lacivert);
+  border-color: #96afd7;
+  box-shadow: none;
+}
+
+.manset .ikincil:hover { background: white; }
+.manset .dugme svg { width: 20px; }
+.manset.uye .ikincil { gap: 8px; }
+.manset.uye h1 { font-size: clamp(50px, 5vw, 82px); }
+
+.bolumler {
+  margin: auto;
+  width: var(--icerik);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: clamp(38px, 3.6vw, 72px) 0;
+}
+
+.bolumler section {
+  position: relative;
+  text-align: center;
+  padding-inline: clamp(16px, 2vw, 36px);
+}
+
+.bolumler section + section { border-left: 1px solid var(--cizgi); }
+.bolumler h2 { font-size: clamp(22px, 1.85vw, 32px); margin: 13px 0 8px; }
+.bolumler a { color: inherit; }
+.bolumler a::after { content: ''; position: absolute; inset: 0; }
+.bolumler a:hover { text-decoration: none; color: var(--mavi); }
+.bolumler svg { color: var(--mavi); }
+.bolumler p { color: var(--soluk); margin: auto; max-width: 26ch; text-wrap: pretty; }
+
+.baglanti-durumu {
+  width: var(--icerik);
+  margin: auto;
+  padding-block: 20px;
+  border-top: 1px solid var(--cizgi);
+  text-align: center;
+  font-size: 13px;
+  color: var(--soluk);
+}
+
+.baglanti-durumu span + span::before { content: ' · '; margin: 0 7px; }
+
+@media (min-width: 1930px) {
+  .manset { min-height: 42.54vw; }
+}
+
+@media (max-width: 1000px) {
+  .manset { background-position: 58% center; }
+  .manset h1 { font-size: 6.7vw; }
+  .manset p { margin-top: 18px; max-width: 48%; }
+  .manset .dugme { padding-inline: 21px; min-height: 48px; font-size: 16px; }
+  .bolumler section { padding-inline: 14px; }
+  .bolumler p { font-size: 15px; }
+}
+
+@media (max-width: 760px) {
+  .manset {
+    background: linear-gradient(#e4f1ff, #c0dcff 65%);
+    padding: 38px 0 0;
+    text-align: center;
+    min-height: auto;
+  }
+
+  /* En dar ekranda çizim metnin altında, okur ve kitaplar ortada kalır. */
+  .manset::after {
+    content: '';
+    background: url('/okur.webp') 95% bottom / cover;
+    height: min(73vw, 370px);
+    mask-image: linear-gradient(transparent, black 19%);
+    margin-top: 8px;
+  }
+
+  .manset h1, .manset.uye h1 { font-size: clamp(42px, 12.6vw, 68px); width: 100%; }
+  .manset p { margin: 16px auto 0; max-width: 25em; font-size: 16px; text-wrap: balance; }
+  .manset .satir { justify-content: center; margin-top: 24px; gap: 10px; }
+  .manset .dugme { font-size: 15px; min-height: 46px; padding-inline: 18px; gap: 10px; }
+  .bolumler { grid-template-columns: 1fr 1fr; row-gap: 36px; padding-block: 28px; }
+  .bolumler section:nth-child(odd) { border: none; }
+  .bolumler h2 { font-size: 20px; margin-top: 8px; }
+  .bolumler p { font-size: 14px; text-wrap: balance; }
+  .bolumler section { padding-inline: 8px; }
+}
+
+@media (max-width: 365px) {
+  .manset .dugme { padding-inline: 12px; font-size: 14px; }
+  .bolumler h2 { font-size: 18px; }
+}

@@ -3,6 +3,7 @@
 // Kural: puan (1-5) sadece "Okudum" listesindeki kitaba verilir (backend: model/RafKaydi.java).
 // Rafa kitap ekleme kitap sayfasından yapılır.
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { rafDurumlariniGetir, rafimiGetir, rafKaydiniGuncelle, rafOzetiniGetir, raftanCikar } from '../api/rafApi'
@@ -42,20 +43,20 @@ function RafSayfasi() {
 
   return (
     <main className="sayfa">
-      <h1>Okuma rafım</h1>
+      <SayfaBasligi baslik="Okuma rafım" cizim="raf" />
 
-      <div className="sekmeler">
-        <button type="button" className={secili === '' ? 'sekme secili' : 'sekme'} onClick={() => setSecili('')}>
+      <div className="sekmeler raf-sekmeleri">
+        <button type="button" aria-pressed={secili === ''} className={secili === '' ? 'sekme secili' : 'sekme'} onClick={() => setSecili('')}>
           Hepsi
         </button>
         {Object.entries(durumlar).map(([anahtar, ad]) => (
           <button
             key={anahtar}
             type="button"
-            className={secili === anahtar ? 'sekme secili' : 'sekme'}
+            aria-pressed={secili === anahtar} className={secili === anahtar ? 'sekme secili' : 'sekme'}
             onClick={() => setSecili(anahtar)}
           >
-            {ad} ({ozet[anahtar] || 0})
+            {ad} <span>{ozet[anahtar] || 0}</span>
           </button>
         ))}
       </div>
@@ -122,7 +123,7 @@ function RafKaydi({ kayit, durumlar, degisti }) {
   }
 
   return (
-    <div className="kart">
+    <div className="kart raf-kaydi">
       <KitapKapagi adres={kayit.kitap.kapakUrl} ad={kayit.kitap.ad} />
       <div className="kart-icerik">
         <Link to={'/kitap/' + kayit.kitap.id} className="kart-baslik">
@@ -131,7 +132,7 @@ function RafKaydi({ kayit, durumlar, degisti }) {
         <div className="soluk">{kayit.kitap.yazar}</div>
 
         <div className="satir">
-          <select value={rafDurumu} onChange={(e) => setRafDurumu(e.target.value)}>
+          <select aria-label="Okuma durumu" value={rafDurumu} onChange={(e) => setRafDurumu(e.target.value)}>
             {Object.entries(durumlar).map(([anahtar, ad]) => (
               <option key={anahtar} value={anahtar}>
                 {ad}
@@ -140,7 +141,7 @@ function RafKaydi({ kayit, durumlar, degisti }) {
           </select>
 
           {puanVerilebilir && (
-            <select value={puan} onChange={(e) => setPuan(e.target.value)}>
+            <select aria-label="Puan" value={puan} onChange={(e) => setPuan(e.target.value)}>
               <option value="">Puan yok</option>
               {[1, 2, 3, 4, 5].map((p) => (
                 <option key={p} value={p}>
@@ -151,7 +152,7 @@ function RafKaydi({ kayit, durumlar, degisti }) {
           )}
         </div>
 
-        <textarea value={yorum} onChange={(e) => setYorum(e.target.value)} rows={2} placeholder="Yorumun (isteğe bağlı)" />
+        <textarea aria-label="Yorumun" value={yorum} onChange={(e) => setYorum(e.target.value)} rows={2} placeholder="Yorumun (isteğe bağlı)" />
 
         <div className="kart-dugmeler">
           <button type="button" className="dugme" onClick={kaydet}>

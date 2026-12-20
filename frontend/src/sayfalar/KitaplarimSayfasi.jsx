@@ -2,6 +2,8 @@
 // Her kitap için: takasa aç / takastan kaldır, durum ve açıklamayı düzenle, fotoğraf yükle.
 // Kopya silme yok (takas kaydı kopyaya bağlı), yerine "takastan kaldır" kullanılır.
 
+import SayfaBasligi from '../bilesenler/SayfaBasligi'
+import { Camera, Plus, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
@@ -39,12 +41,11 @@ function KitaplarimSayfasi() {
 
   return (
     <main className="sayfa genis">
-      <div className="baslik-satiri">
-        <h1>Kitaplarım</h1>
+      <SayfaBasligi baslik="Kitaplarım" cizim="raf">
         <Link to="/kitap-ekle" className="dugme">
-          + Kitap ekle
+          <Plus size={18} /> Kitap ekle
         </Link>
-      </div>
+      </SayfaBasligi>
 
       {/* Kitap ekleme sayfasından fotoğraf hatasıyla gelindiyse */}
       {konum.state?.uyari && <p className="hata">{konum.state.uyari}</p>}
@@ -100,7 +101,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
   if (duzenleniyor) {
     return (
       <div className="kucuk-form">
-        <select value={durum} onChange={(e) => setDurum(e.target.value)}>
+        <select aria-label="Kitabın durumu" value={durum} onChange={(e) => setDurum(e.target.value)}>
           {Object.entries(durumlar).map(([anahtar, ad]) => (
             <option key={anahtar} value={anahtar}>
               {ad}
@@ -133,12 +134,12 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
         </button>
       )}
       <button type="button" className="dugme ikincil" onClick={() => setDuzenleniyor(true)}>
-        Düzenle
+        <Pencil size={16} /> Düzenle
       </button>
       {/* label içindeki gizli input: label'a tıklayınca dosya seçme penceresi açılır */}
       <label className="dugme ikincil">
-        Fotoğraf
-        <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={fotografSecildi} />
+        <Camera size={17} /> Fotoğraf
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="dosya" onChange={fotografSecildi} />
       </label>
       {hata && <p className="hata">{hata}</p>}
     </>

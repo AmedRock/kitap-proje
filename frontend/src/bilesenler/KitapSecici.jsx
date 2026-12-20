@@ -25,7 +25,7 @@ function KitapSecici({ dugmeYazisi = 'Seç', secildi }) {
   return (
     <div className="kitap-secici">
       <form className="filtre" onSubmit={ara}>
-        <input placeholder="Kitap adı ya da yazar" value={arama} onChange={(e) => setArama(e.target.value)} />
+        <input aria-label="Kitap adı ya da yazar" placeholder="Kitap adı ya da yazar" value={arama} onChange={(e) => setArama(e.target.value)} />
         <button type="submit" className="dugme ikincil">Ara</button>
       </form>
 

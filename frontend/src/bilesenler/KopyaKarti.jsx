@@ -2,6 +2,7 @@
 // Kartın altındaki düğmeler sayfaya göre değişir; onları sayfa children olarak verir:
 //   <KopyaKarti kopya={k}><button>Takasa aç</button></KopyaKarti>
 
+import { MapPin, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import KitapKapagi from './KitapKapagi'
 
@@ -9,9 +10,11 @@ function KopyaKarti({ kopya, children }) {
   const kitap = kopya.kitap
 
   return (
-    <div className="kart">
+    <div className="kart kopya">
       {/* Kopyanın kendi fotoğrafı yoksa kitabın kapağı gösterilir */}
-      <KitapKapagi adres={kopya.fotografUrl || kitap.kapakUrl} ad={kitap.ad} />
+      <Link to={'/kitap/' + kitap.id} className="kapak-link" aria-label={kitap.ad}>
+        <KitapKapagi adres={kopya.fotografUrl || kitap.kapakUrl} ad={kitap.ad} />
+      </Link>
 
       <div className="kart-icerik">
         <Link to={'/kitap/' + kitap.id} className="kart-baslik">
@@ -25,15 +28,14 @@ function KopyaKarti({ kopya, children }) {
           {!kopya.takasaAcik && <span className="etiket gri">Takasta değil</span>}
         </div>
 
-        <div className="soluk">
-          @{kopya.sahipKullaniciAdi}
-          {kopya.sahipSehir && ' · ' + kopya.sahipSehir}
+        <div className="soluk kitap-sahibi">
+          <span><UserRound size={15} /> @{kopya.sahipKullaniciAdi}</span>
+          {kopya.sahipSehir && <span><MapPin size={15} /> {kopya.sahipSehir}</span>}
         </div>
 
         {kopya.aciklama && <p className="kart-aciklama">{kopya.aciklama}</p>}
-
-        {children && <div className="kart-dugmeler">{children}</div>}
       </div>
+      {children && <div className="kart-dugmeler">{children}</div>}
     </div>
   )
 }

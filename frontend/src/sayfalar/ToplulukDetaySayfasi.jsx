@@ -7,6 +7,7 @@
 //   - Gönderiyi ya da yorumu yazarı veya topluluğun kurucusu silebilir.
 // Ön yüz düğmeleri bu kurallara göre gösterir ya da gizler; asıl kontrol yine backend'dedir.
 
+import { ArrowLeft, Send, BookPlus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
@@ -66,52 +67,54 @@ function ToplulukDetaySayfasi() {
   return (
     <main className="sayfa">
       <p>
-        <Link to="/topluluklar">← Topluluklar</Link>
+        <Link to="/topluluklar"><ArrowLeft size={18} /> Topluluklar</Link>
       </p>
 
-      {duzenleniyor ? (
-        <ToplulukDuzenleFormu
-          topluluk={topluluk}
-          kaydedildi={(guncel) => {
-            setTopluluk(guncel)
-            setDuzenleniyor(false)
-          }}
-          vazgecildi={() => setDuzenleniyor(false)}
-        />
-      ) : (
-        <>
-          <h1>{topluluk.ad}</h1>
-          {topluluk.aciklama && <p>{topluluk.aciklama}</p>}
-        </>
-      )}
-
-      <p className="soluk">
-        Kurucu: @{topluluk.kurucuKullaniciAdi} · {topluluk.uyeSayisi} üye · Kuruluş: {tarihYaz(topluluk.olusturmaTarihi)}
-      </p>
-
-      <div className="satir">
-        {/* Kurucu ayrılamaz, o yüzden kurucuya Ayrıl düğmesi gösterilmez */}
-        {!topluluk.kurucuMuyum && (
-          <button type="button" className={topluluk.uyeMiyim ? 'dugme ikincil' : 'dugme'} onClick={katilVeyaAyril}>
-            {topluluk.uyeMiyim ? 'Topluluktan ayrıl' : 'Topluluğa katıl'}
-          </button>
+      <section className="topluluk-ust">
+        {duzenleniyor ? (
+          <ToplulukDuzenleFormu
+            topluluk={topluluk}
+            kaydedildi={(guncel) => {
+              setTopluluk(guncel)
+              setDuzenleniyor(false)
+            }}
+            vazgecildi={() => setDuzenleniyor(false)}
+          />
+        ) : (
+          <>
+            <h1>{topluluk.ad}</h1>
+            {topluluk.aciklama && <p>{topluluk.aciklama}</p>}
+          </>
         )}
-        {topluluk.kurucuMuyum && !duzenleniyor && (
-          <button type="button" className="dugme ikincil" onClick={() => setDuzenleniyor(true)}>
-            Düzenle
-          </button>
-        )}
-      </div>
-      {hata && <p className="hata">{hata}</p>}
 
-      <details className="uyeler">
-        <summary>Üyeler ({topluluk.uyeSayisi})</summary>
-        {topluluk.uyeler.map((uye) => (
-          <span key={uye.id} className="etiket gri">
-            @{uye.kullaniciAdi}
-          </span>
-        ))}
-      </details>
+        <p className="soluk">
+          Kurucu: @{topluluk.kurucuKullaniciAdi} · {topluluk.uyeSayisi} üye · Kuruluş: {tarihYaz(topluluk.olusturmaTarihi)}
+        </p>
+
+        <div className="satir">
+          {/* Kurucu ayrılamaz, o yüzden kurucuya Ayrıl düğmesi gösterilmez */}
+          {!topluluk.kurucuMuyum && (
+            <button type="button" className={topluluk.uyeMiyim ? 'dugme ikincil' : 'dugme'} onClick={katilVeyaAyril}>
+              {topluluk.uyeMiyim ? 'Topluluktan ayrıl' : 'Topluluğa katıl'}
+            </button>
+          )}
+          {topluluk.kurucuMuyum && !duzenleniyor && (
+            <button type="button" className="dugme ikincil" onClick={() => setDuzenleniyor(true)}>
+              Düzenle
+            </button>
+          )}
+        </div>
+        {hata && <p className="hata">{hata}</p>}
+
+        <details className="uyeler">
+          <summary>Üyeler ({topluluk.uyeSayisi})</summary>
+          {topluluk.uyeler.map((uye) => (
+            <span key={uye.id} className="etiket gri">
+              @{uye.kullaniciAdi}
+            </span>
+          ))}
+        </details>
+      </section>
 
       <h2>Gönderiler</h2>
       {topluluk.uyeMiyim ? (
@@ -189,7 +192,7 @@ function GonderiFormu({ toplulukId, paylasildi }) {
   return (
     <div className="kutu">
       <textarea
-        className="tam-genislik"
+        aria-label="Gönderi metni"
         value={icerik}
         onChange={(e) => setIcerik(e.target.value)}
         maxLength={2000}
@@ -217,10 +220,11 @@ function GonderiFormu({ toplulukId, paylasildi }) {
 
       <div className="kart-dugmeler">
         <button type="button" className="dugme" onClick={paylas}>
-          Paylaş
+          <Send size={16} /> Paylaş
         </button>
         {!kitap && (
           <button type="button" className="dugme ikincil" onClick={() => setKitapAraniyor(!kitapAraniyor)}>
+            {!kitapAraniyor && <BookPlus size={17} />}
             {kitapAraniyor ? 'Kitap eklemekten vazgeç' : 'Kitap ekle'}
           </button>
         )}
@@ -318,7 +322,7 @@ function GonderiKarti({ gonderi, topluluk, degisti }) {
         {topluluk.uyeMiyim && (
           <form className="filtre" onSubmit={yorumGonder}>
             <input
-              placeholder="Yorum yaz"
+              aria-label="Yorum yaz" placeholder="Yorum yaz"
               value={yeniYorum}
               onChange={(e) => setYeniYorum(e.target.value)}
               maxLength={2000}
