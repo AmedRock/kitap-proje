@@ -53,6 +53,15 @@ function KesfetSayfasi() {
     }
   }
 
+  // Sekme değişince eski liste hemen silinir. Silinmezse yeni sekme bir an eski listeyi
+  // çizmeye çalışır (kitap listesini kopya gibi okur) ve sayfa çöker.
+  function gorunumDegistir(yeniGorunum) {
+    if (yeniGorunum === gorunum) return
+    setSonuclar([])
+    setYukleniyor(true)
+    setGorunum(yeniGorunum)
+  }
+
   function formGonderildi(olay) {
     olay.preventDefault()
     ara()
@@ -66,14 +75,14 @@ function KesfetSayfasi() {
         <button
           type="button"
           className={gorunum === 'kopyalar' ? 'sekme secili' : 'sekme'}
-          onClick={() => setGorunum('kopyalar')}
+          onClick={() => gorunumDegistir('kopyalar')}
         >
           Takasa açık kitaplar
         </button>
         <button
           type="button"
           className={gorunum === 'kitaplar' ? 'sekme secili' : 'sekme'}
-          onClick={() => setGorunum('kitaplar')}
+          onClick={() => gorunumDegistir('kitaplar')}
         >
           Bütün kitaplar
         </button>
