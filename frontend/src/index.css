@@ -109,3 +109,274 @@ a {
   opacity: 0.6;
   cursor: default;
 }
+
+/* Genel yardımcılar */
+.sayfa.genis {
+  max-width: 960px;
+}
+
+.soluk {
+  color: #666;
+  font-size: 14px;
+}
+
+.satir {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.baslik-satiri {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+select,
+textarea,
+.filtre input,
+.kucuk-form input {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 15px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.form select,
+.form textarea {
+  font-size: 16px;
+}
+
+.form button.ikincil {
+  background: #fff;
+  color: #1d4ed8;
+  border: 1px solid #1d4ed8;
+}
+
+/* Düğmeler (bağlantılar da düğme gibi görünebilir) */
+.dugme {
+  display: inline-block;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #1d4ed8;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.dugme.ikincil {
+  background: #fff;
+  color: #1d4ed8;
+}
+
+/* Sekmeler */
+.sekmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.sekme {
+  padding: 8px 12px;
+  font: inherit;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.sekme.secili {
+  border-bottom-color: #1d4ed8;
+  font-weight: 600;
+}
+
+/* Arama filtresi */
+.filtre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filtre input:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Kartlar */
+.kart-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kart {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.kart-liste .kart {
+  margin-bottom: 0;
+}
+
+.kart-icerik {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.kart-baslik {
+  font-weight: 600;
+  color: #222;
+  text-decoration: none;
+}
+
+.kart-aciklama {
+  margin: 4px 0;
+  font-size: 14px;
+}
+
+.kart-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.kucuk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.kucuk-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.etiket {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #1e3a8a;
+}
+
+.etiket.gri {
+  background: #eee;
+  color: #555;
+}
+
+/* Kapak resmi */
+.kapak {
+  width: 70px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: #eee;
+}
+
+.kapak.buyuk {
+  width: 140px;
+  height: 200px;
+}
+
+.kapak.bos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: #888;
+  text-align: center;
+}
+
+.kitap-ust {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.kitap-ust h1 {
+  margin-top: 0;
+}
+
+.yorum {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.yorum p {
+  margin: 4px 0 0;
+}
+
+/* Takas kartı */
+.takas-karti {
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+}
+
+.takas-ust {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.takas-kitaplar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.takas-kitabi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  text-align: center;
+}
+
+.takas-ok {
+  font-size: 24px;
+  color: #888;
+}
+
+.durum-KABUL,
+.durum-TAMAMLANDI {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.durum-RED,
+.durum-IPTAL {
+  background: #fee2e2;
+  color: #991b1b;
+}

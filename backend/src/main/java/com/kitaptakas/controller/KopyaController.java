@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -20,13 +23,16 @@ import java.util.Map;
 /**
  * Kopya (kullanıcının elindeki fiziksel kitap) adresleri. Hepsi giriş ister.
  *
- *   GET  /api/kopyalar                       Takasa açık bütün kopyalar
+ *   GET  /api/kopyalar                       Takasa açık kopyalarda arama. İsteğe bağlı parametreler:
+ *                                            ?arama=orwell&tur=Roman&sehir=Ankara (verilmezse hepsi gelir)
  *   GET  /api/kopyalar/benim                 Giriş yapan kullanıcının kopyaları
  *   GET  /api/kopyalar/durumlar              Durum seçenekleri {"YENI": "Yeni", ...}
  *   GET  /api/kopyalar/{id}                  Tek kopya
  *   GET  /api/kitaplar/{kitapId}/kopyalar    Bir kitabın takasa açık kopyaları
  *   POST /api/kopyalar                       Kopya ekle { kitapId, durum, aciklama }
  *   PUT  /api/kopyalar/{id}                  Durum ve açıklamayı güncelle (sadece sahibi)
+ *   POST /api/kopyalar/{id}/fotograf         Fotoğraf yükle (sadece sahibi). multipart/form-data, alan adı "dosya".
+ *                                            JPG/PNG/WEBP, en fazla 2 MB. Eski fotoğraf varsa silinir.
  *   PUT  /api/kopyalar/{id}/takasa-ac        Takasa aç (sadece sahibi)
  *   PUT  /api/kopyalar/{id}/takastan-kaldir  Takastan kaldır (sadece sahibi)
  *
@@ -42,8 +48,10 @@ public class KopyaController {
     }
 
     @GetMapping("/api/kopyalar")
-    public ApiCevap<List<KopyaCevap>> takasaAcikKopyalariListele() {
-        return ApiCevap.basari(kopyaServisi.takasaAcikKopyalariListele());
+    public ApiCevap<List<KopyaCevap>> takasaAcikKopyalariAra(@RequestParam(required = false) String arama,
+                                                             @RequestParam(required = false) String tur,
+                                                             @RequestParam(required = false) String sehir) {
+        return ApiCevap.basari(kopyaServisi.takasaAcikKopyalariAra(arama, tur, sehir));
     }
 
     @GetMapping("/api/kopyalar/benim")
@@ -77,6 +85,13 @@ public class KopyaController {
                                               @PathVariable Long id,
                                               @Valid @RequestBody KopyaGuncelleIstek istek) {
         return ApiCevap.basari("Kitap güncellendi", kopyaServisi.kopyaGuncelle(kullaniciId, id, istek));
+    }
+
+    @PostMapping("/api/kopyalar/{id}/fotograf")
+    public ApiCevap<KopyaCevap> fotografYukle(@AuthenticationPrincipal Long kullaniciId,
+                                              @PathVariable Long id,
+                                              @RequestPart("dosya") MultipartFile dosya) {
+        return ApiCevap.basari("Fotoğraf yüklendi", kopyaServisi.fotografYukle(kullaniciId, id, dosya));
     }
 
     @PutMapping("/api/kopyalar/{id}/takasa-ac")

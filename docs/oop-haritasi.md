@@ -16,13 +16,13 @@
 | | `dto/ApiCevap.java` | Constructor `private`; nesne sadece `basari()` / `hata()` ile oluşur | ✅ |
 | **Kalıtım** | `model/TemelVarlik.java` | Bütün entity'ler bundan türer, `id` ve `olusturmaTarihi` miras alınır | ✅ |
 | | `model/TemelPaylasim.java` | **Çok seviyeli:** `TemelVarlik → TemelPaylasim → Gonderi / Yorum` | ✅ |
-| | `istisna/UygulamaHatasi.java` | `RuntimeException`'dan türer; 4 hata sınıfı da bundan türer | ✅ |
+| | `istisna/UygulamaHatasi.java` | `RuntimeException`'dan türer; 5 hata sınıfı da bundan türer (`DepolamaHatasi` dahil) | ✅ |
 | | `guvenlik/JwtFiltresi.java` | Spring'in `OncePerRequestFilter` sınıfından türer, `doFilterInternal()` ezilir | ✅ |
 | **Soyutlama** | `model/TemelVarlik.java`, `model/TemelPaylasim.java` | `abstract` sınıflar, nesneleri oluşturulamaz | ✅ |
 | | `istisna/UygulamaHatasi.java` | `abstract getHttpDurumu()`: gövdesi yok, alt sınıflar yazar | ✅ |
-| **Çok biçimlilik** | `istisna/GlobalHataYakalayici.java` | `hata.getHttpDurumu()` çağrılır; 404 / 400 / 401 / 403 hatanın gerçek türüne göre seçilir | ✅ |
+| **Çok biçimlilik** | `istisna/GlobalHataYakalayici.java` | `hata.getHttpDurumu()` çağrılır; 404 / 400 / 401 / 403 / 503 hatanın gerçek türüne göre seçilir | ✅ |
 | | `servis/KitapServisi.java` → `isbnIleBul()` | `List<KitapBilgiServisi>` üzerinde döngü: aynı `kaynak.isbnIleBul()` çağrısı önce `GoogleKitapBilgiServisi`, bulamazsa `OpenLibraryKitapBilgiServisi` kodunu çalıştırır | ✅ |
-| | `servis/DepolamaServisi.java` | Arayüz tipinde değişken, çalışma anında Supabase uygulaması çalışır | ⏳ |
+| | `servis/KopyaServisi.java` → `fotografYukle()` | `depolamaServisi` alanının tipi arayüz (`DepolamaServisi`); `depolamaServisi.yukle()` çağrılınca çalışma anında `SupabaseDepolamaServisi` kodu çalışır. `KopyaServisi` Supabase'i hiç bilmez | ✅ |
 
 ## Diğer konular
 
@@ -30,11 +30,13 @@
 |---|---|---|---|
 | **Arayüz (interface)** | `repository/KullaniciRepository.java` (ve diğer repository'ler) | `JpaRepository`'den türer; `findByEposta()` gibi metotların gövdesi yok, Spring metot adından sorgu üretir | ✅ |
 | | `servis/KitapBilgiServisi.java` | Kendi arayüzümüz; `GoogleKitapBilgiServisi` ve `OpenLibraryKitapBilgiServisi` uygular (`implements`). Yeni kaynak = yeni sınıf, `KitapServisi` değişmez | ✅ |
-| | `servis/DepolamaServisi.java` | Kendi arayüzümüz; `SupabaseDepolamaServisi` bunu uygular | ⏳ |
+| | `servis/DepolamaServisi.java` | Kendi arayüzümüz (`yukle`, `sil`); `SupabaseDepolamaServisi` uygular. Cloudinary'e geçmek = yeni sınıf, `KopyaServisi` değişmez | ✅ |
+| | `repository/KopyaRepository.java` → `takasaAciklardaAra()` | Metot adından üretilemeyecek kadar uzun sorgu `@Query` ile JPQL olarak yazılır (arama + tür + şehir filtresi) | ✅ |
 | **Override (ezme)** | `model/TemelVarlik.java` | `Object` sınıfının `equals()` ve `hashCode()` metotları | ✅ |
-| | `istisna/KayitBulunamadiHatasi.java` (ve diğer 3 hata) | `@Override getHttpDurumu()` | ✅ |
+| | `istisna/KayitBulunamadiHatasi.java` (ve diğer 4 hata) | `@Override getHttpDurumu()` | ✅ |
 | | `guvenlik/JwtFiltresi.java` | `@Override doFilterInternal()`: Spring'in filtresine kendi token kontrolümüzü yazarız | ✅ |
 | | `servis/GoogleKitapBilgiServisi.java`, `servis/OpenLibraryKitapBilgiServisi.java` | Arayüzdeki `isbnIleBul()` metoduna `@Override` ile gövde yazılır | ✅ |
+| | `servis/SupabaseDepolamaServisi.java` | `@Override yukle()` ve `@Override sil()` | ✅ |
 | **Overloading (aşırı yükleme)** | `dto/ApiCevap.java` | `basari(veri)` ve `basari(mesaj, veri)` | ✅ |
 | | `dto/KitapCevap.java` | `kitaptan(Kitap)` ve `kitaptan(KitapBilgisi)`: aynı ad, parametre tipi farklı | ✅ |
 | **Constructor / super** | `model/Gonderi.java`, `model/Yorum.java` | `super(yazar, icerik)` ile üst sınıfın constructor'ı çağrılır | ✅ |
@@ -45,6 +47,7 @@
 | | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java`, `dto/RafKaydiCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()` / `kayittan()`: entity'yi DTO'ya çevirir | ✅ |
 | **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
 | | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
+| | `servis/KopyaServisi.java` | `EN_BUYUK_FOTOGRAF_BOYUTU` (2 MB) ve `IZINLI_FOTOGRAF_TURLERI` | ✅ |
 | **record (değişmez nesne)** | `dto/KayitIstek.java`, `dto/KullaniciCevap.java` (bütün DTO'lar) | Alanlar, constructor ve okuma metotları otomatik; nesne oluştuktan sonra değişmez | ✅ |
 | **Erişim belirleyiciler** | `model/TemelPaylasim.java` | `protected` constructor (sadece alt sınıflar), `private` alanlar, `public` getter'lar | ✅ |
 | | `model/Takas.java` | `private durumOlmali()`: sınıf içi yardımcı metot | ✅ |
@@ -60,10 +63,13 @@
 | | `servis/KopyaServisi.java` | `List<KopyaCevap>` listeler; `durumlariListele()` bir `Map` (`LinkedHashMap`, sırayı korur) döner | ✅ |
 | | `servis/KitapServisi.java` | Spring bütün kaynakları `List<KitapBilgiServisi>` olarak verir (`@Order` sırasıyla) | ✅ |
 | | `servis/RafServisi.java` → `rafOzeti()` | `EnumMap<RafDurumu, Integer>`: anahtarı enum olan Map, her listede kaç kitap var | ✅ |
+| | `servis/KopyaServisi.java` | `Set.of("image/jpeg", ...)`: izinli fotoğraf türleri, `contains()` ile kontrol | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
 | | `servis/KullaniciServisi.java` | Şifre yanlışsa `throw new HataliGirisHatasi(...)` → 401 | ✅ |
 | | `servis/KopyaServisi.java` | Başkasının kopyasını değiştirmeye çalışınca `throw new YetkisizIslemHatasi(...)` → 403 | ✅ |
 | | `servis/RafServisi.java` | Aynı kitabı rafa ikinci kez ekleme → 400, başkasının raf kaydını değiştirme → 403. Puan kuralı `RafKaydi.puanVer()` içinde | ✅ |
 | | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural) | ✅ |
 | | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
+| | `servis/KopyaServisi.java` → `fotografiKontrolEt()` | Boş dosya, yanlış tür, 2 MB üstü → 400. Başkasının kopyasına fotoğraf → 403 | ✅ |
+| | `servis/SupabaseDepolamaServisi.java` | **Hata çevirme:** `catch (RestClientException \| IOException)` (çoklu catch) dış servisin hatasını yakalar, projenin kendi `DepolamaHatasi`'na (503) çevirip yeniden fırlatır | ✅ |
 | | `servis/GoogleKitapBilgiServisi.java` | Bilerek yakalanan ikinci yer: Google cevap vermezse (zaman aşımı, 429) `catch (RestClientException)` ile boş döner, sıradaki kaynağa geçilir | ✅ |

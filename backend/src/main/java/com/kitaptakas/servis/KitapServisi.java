@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * Kitap (eser) işlemleri: ISBN ile bulma, kaydetme, listeleme.
+ * Kitap (eser) işlemleri: ISBN ile bulma, kaydetme, arama.
  *
  * Her eser sistemde bir kez kayıtlıdır. Aynı ISBN ile tekrar eklenmek istenirse
  * yeni kayıt açılmaz, var olan kitap döner.
@@ -96,13 +96,23 @@ public class KitapServisi {
         return KitapCevap.kitaptan(kitapBul(kitapId));
     }
 
-    /** Bütün kitaplar, ada göre sıralı. (Arama ve filtre buraya eklenecek.) */
-    public List<KitapCevap> kitaplariListele() {
+    /**
+     * Kitap arama, ada göre sıralı. Parametreler boş olabilir; ikisi de boşsa bütün kitaplar gelir.
+     *
+     * @param arama kitabın adında veya yazarında geçen metin
+     * @param tur   kitabın türü (tam eşleşme, büyük/küçük harf fark etmez)
+     */
+    public List<KitapCevap> kitaplariAra(String arama, String tur) {
         List<KitapCevap> cevaplar = new ArrayList<>();
-        for (Kitap kitap : kitapRepository.findAllByOrderByAdAsc()) {
+        for (Kitap kitap : kitapRepository.kitapAra(filtreMetni(arama), filtreMetni(tur))) {
             cevaplar.add(KitapCevap.kitaptan(kitap));
         }
         return cevaplar;
+    }
+
+    /** Sistemdeki türler, ön yüzdeki filtre seçim kutusu için. */
+    public List<String> turleriListele() {
+        return kitapRepository.turleriListele();
     }
 
     /**
@@ -127,6 +137,14 @@ public class KitapServisi {
             throw new GecersizIslemHatasi("ISBN 10 veya 13 haneli olmalı");
         }
         return isbn;
+    }
+
+    /** Filtre değeri boşsa "" döner (filtre uygulanmaz). */
+    private String filtreMetni(String metin) {
+        if (metin == null) {
+            return "";
+        }
+        return metin.trim();
     }
 
     private String bosIseNull(String metin) {

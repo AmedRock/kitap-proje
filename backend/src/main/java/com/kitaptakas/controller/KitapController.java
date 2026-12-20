@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -17,7 +18,9 @@ import java.util.List;
 /**
  * Kitap (eser) adresleri. Hepsi giriş ister (Authorization: Bearer <token>).
  *
- *   GET  /api/kitaplar               Bütün kitaplar, ada göre sıralı
+ *   GET  /api/kitaplar               Kitap arama, ada göre sıralı. İsteğe bağlı: ?arama=orwell&tur=Roman
+ *                                    Parametre verilmezse bütün kitaplar gelir.
+ *   GET  /api/kitaplar/turler        Sistemdeki türler (filtre seçim kutusu için)
  *   GET  /api/kitaplar/{id}          Tek kitap
  *   GET  /api/kitaplar/isbn/{isbn}   ISBN ile bul: önce bizim veritabanı, sonra Google Books, sonra Open Library.
  *                                    Cevaptaki id null ise kitap henüz sistemde yok.
@@ -40,8 +43,14 @@ public class KitapController {
     }
 
     @GetMapping
-    public ApiCevap<List<KitapCevap>> kitaplariListele() {
-        return ApiCevap.basari(kitapServisi.kitaplariListele());
+    public ApiCevap<List<KitapCevap>> kitaplariAra(@RequestParam(required = false) String arama,
+                                                   @RequestParam(required = false) String tur) {
+        return ApiCevap.basari(kitapServisi.kitaplariAra(arama, tur));
+    }
+
+    @GetMapping("/turler")
+    public ApiCevap<List<String>> turleriListele() {
+        return ApiCevap.basari(kitapServisi.turleriListele());
     }
 
     @GetMapping("/{id}")

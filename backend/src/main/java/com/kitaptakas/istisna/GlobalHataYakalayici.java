@@ -11,6 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -60,6 +62,22 @@ public class GlobalHataYakalayici {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiCevap.hata("Adresteki '" + hata.getName() + "' değeri geçersiz"));
+    }
+
+    /** Gönderilen dosya sunucunun sınırından (application.properties: 3 MB) büyükse. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiCevap<Void>> buyukDosyayiYakala(MaxUploadSizeExceededException hata) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiCevap.hata("Fotoğraf en fazla 2 MB olabilir"));
+    }
+
+    /** Fotoğraf yükleme isteğinde "dosya" alanı hiç gönderilmezse. */
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiCevap<Void>> eksikDosyayiYakala(MissingServletRequestPartException hata) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiCevap.hata("Fotoğraf seçilmedi"));
     }
 
     /** Olmayan bir adrese istek gelirse. */

@@ -8,7 +8,24 @@ import Menu from './bilesenler/Menu'
 import AnaSayfa from './sayfalar/AnaSayfa'
 import GirisSayfasi from './sayfalar/GirisSayfasi'
 import KayitSayfasi from './sayfalar/KayitSayfasi'
+import KesfetSayfasi from './sayfalar/KesfetSayfasi'
+import KitapDetaySayfasi from './sayfalar/KitapDetaySayfasi'
+import KitapEkleSayfasi from './sayfalar/KitapEkleSayfasi'
+import KitaplarimSayfasi from './sayfalar/KitaplarimSayfasi'
 import ProfilSayfasi from './sayfalar/ProfilSayfasi'
+import RafSayfasi from './sayfalar/RafSayfasi'
+import TakaslarSayfasi from './sayfalar/TakaslarSayfasi'
+
+// Giriş gerektiren sayfalar: adres → sayfa
+const KORUMALI_SAYFALAR = [
+  { adres: '/kesfet', sayfa: <KesfetSayfasi /> },
+  { adres: '/kitap/:id', sayfa: <KitapDetaySayfasi /> },
+  { adres: '/kitap-ekle', sayfa: <KitapEkleSayfasi /> },
+  { adres: '/kitaplarim', sayfa: <KitaplarimSayfasi /> },
+  { adres: '/takaslar', sayfa: <TakaslarSayfasi /> },
+  { adres: '/raf', sayfa: <RafSayfasi /> },
+  { adres: '/profil', sayfa: <ProfilSayfasi /> },
+]
 
 function App() {
   return (
@@ -21,14 +38,9 @@ function App() {
         <Route path="/kayit" element={<KayitSayfasi />} />
 
         {/* Giriş gerekli */}
-        <Route
-          path="/profil"
-          element={
-            <KorumaliSayfa>
-              <ProfilSayfasi />
-            </KorumaliSayfa>
-          }
-        />
+        {KORUMALI_SAYFALAR.map(({ adres, sayfa }) => (
+          <Route key={adres} path={adres} element={<KorumaliSayfa>{sayfa}</KorumaliSayfa>} />
+        ))}
 
         {/* Bilinmeyen adres → ana sayfa */}
         <Route path="*" element={<Navigate to="/" replace />} />

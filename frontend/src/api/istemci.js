@@ -12,7 +12,10 @@ const API_ADRESI = import.meta.env.VITE_API_ADRESI || 'http://localhost:8080'
 export async function istekGonder(yol, ayarlar = {}) {
   const token = tokeniGetir()
 
-  const basliklar = { 'Content-Type': 'application/json' }
+  // Fotoğraf gibi dosyalar FormData ile gider. O zaman Content-Type'ı tarayıcı kendisi yazar
+  // (dosyanın sınırlarını belirten "boundary" bilgisiyle), biz elle yazmayız.
+  const dosyaMi = ayarlar.body instanceof FormData
+  const basliklar = dosyaMi ? {} : { 'Content-Type': 'application/json' }
   if (token) {
     basliklar.Authorization = 'Bearer ' + token
   }
@@ -54,6 +57,34 @@ export function postIstegi(yol, veri) {
   return istekGonder(yol, { method: 'POST', body: JSON.stringify(veri) })
 }
 
+// Gövdesiz PUT de olabilir (takasa aç, kabul et gibi): veri verilmezse body gönderilmez.
 export function putIstegi(yol, veri) {
-  return istekGonder(yol, { method: 'PUT', body: JSON.stringify(veri) })
+  const ayarlar = { method: 'PUT' }
+  if (veri !== undefined) {
+    ayarlar.body = JSON.stringify(veri)
+  }
+  return istekGonder(yol, ayarlar)
+}
+
+export function deleteIstegi(yol) {
+  return istekGonder(yol, { method: 'DELETE' })
+}
+
+// Dosya yükleme: alanAdi backend'deki @RequestPart adıyla aynı olmalı.
+export function dosyaGonder(yol, alanAdi, dosya) {
+  const form = new FormData()
+  form.append(alanAdi, dosya)
+  return istekGonder(yol, { method: 'POST', body: form })
+}
+
+// { arama: 'orwell', tur: '' } → "?arama=orwell" (boş olanlar adrese eklenmez)
+export function sorguMetni(parametreler) {
+  const sorgu = new URLSearchParams()
+  for (const [anahtar, deger] of Object.entries(parametreler)) {
+    if (deger) {
+      sorgu.append(anahtar, deger)
+    }
+  }
+  const metin = sorgu.toString()
+  return metin ? '?' + metin : ''
 }

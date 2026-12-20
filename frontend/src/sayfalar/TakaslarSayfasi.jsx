@@ -1,0 +1,145 @@
+// Takaslarım (/takaslar): bana gelen ve benim gönderdiğim teklifler.
+// Hangi düğmenin görüneceği durum ve tarafa göre değişir (kurallar backend'de model/Takas.java):
+//   Gelen + BEKLIYOR → Kabul et, Reddet
+//   Giden + BEKLIYOR → İptal et
+//   KABUL (iki taraf da) → Tamamla (kitaplar el değiştirir)
+//   RED, IPTAL, TAMAMLANDI → bitti, düğme yok
+
+import { useEffect, useState } from 'react'
+import { gelenTakaslariGetir, gidenTakaslariGetir, takasIslemiYap } from '../api/takasApi'
+import KitapKapagi from '../bilesenler/KitapKapagi'
+import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
+
+const DURUM_ADLARI = {
+  BEKLIYOR: 'Bekliyor',
+  KABUL: 'Kabul edildi',
+  RED: 'Reddedildi',
+  IPTAL: 'İptal edildi',
+  TAMAMLANDI: 'Tamamlandı',
+}
+
+function TakaslarSayfasi() {
+  const [sekme, setSekme] = useState('gelen') // 'gelen' ya da 'giden'
+  const [takaslar, setTakaslar] = useState([])
+  const [yukleniyor, setYukleniyor] = useState(true)
+  const [hata, setHata] = useState(null)
+
+  useEffect(() => {
+    const istek = sekme === 'gelen' ? gelenTakaslariGetir() : gidenTakaslariGetir()
+    istek
+      .then(setTakaslar)
+      .catch((err) => setHata(err.message))
+      .finally(() => setYukleniyor(false))
+  }, [sekme])
+
+  // Sekme değişince yükleniyor yazısı görünür, useEffect yeni listeyi getirir
+  function sekmeSec(yeniSekme) {
+    if (yeniSekme === sekme) return
+    setSekme(yeniSekme)
+    setYukleniyor(true)
+    setHata(null)
+  }
+
+  function takasDegisti(yeniTakas) {
+    setTakaslar((eskiListe) => eskiListe.map((t) => (t.id === yeniTakas.id ? yeniTakas : t)))
+  }
+
+  return (
+    <main className="sayfa">
+      <h1>Takaslarım</h1>
+
+      <div className="sekmeler">
+        <button type="button" className={sekme === 'gelen' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('gelen')}>
+          Bana gelen teklifler
+        </button>
+        <button type="button" className={sekme === 'giden' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('giden')}>
+          Gönderdiğim teklifler
+        </button>
+      </div>
+
+      <YuklemeDurumu yukleniyor={yukleniyor} hata={hata} bos={takaslar.length === 0} bosMesaj="Teklif yok." />
+
+      {!yukleniyor &&
+        takaslar.map((takas) => (
+          <TakasKarti key={takas.id} takas={takas} gelenMi={sekme === 'gelen'} takasDegisti={takasDegisti} />
+        ))}
+    </main>
+  )
+}
+
+function TakasKarti({ takas, gelenMi, takasDegisti }) {
+  const [hata, setHata] = useState(null)
+
+  // islem: "kabul", "red", "iptal", "tamamla"
+  async function islemYap(islem) {
+    setHata(null)
+    try {
+      takasDegisti(await takasIslemiYap(takas.id, islem))
+    } catch (err) {
+      setHata(err.message)
+    }
+  }
+
+  // Gelen teklifte: karşı taraf teklifEdilenKopya'yı veriyor, benden istenenKopya'yı istiyor.
+  // Giden teklifte tam tersi.
+  const benimVerecegim = gelenMi ? takas.istenenKopya : takas.teklifEdilenKopya
+  const benimAlacagim = gelenMi ? takas.teklifEdilenKopya : takas.istenenKopya
+  const karsiTaraf = gelenMi ? takas.teklifEdenKullaniciAdi : takas.teklifAlanKullaniciAdi
+
+  return (
+    <div className="takas-karti">
+      <div className="takas-ust">
+        <span>@{karsiTaraf}</span>
+        <span className={'etiket durum-' + takas.durum}>{DURUM_ADLARI[takas.durum]}</span>
+      </div>
+
+      <div className="takas-kitaplar">
+        <TakasKitabi baslik="Vereceğin" kopya={benimVerecegim} />
+        <span className="takas-ok">⇄</span>
+        <TakasKitabi baslik="Alacağın" kopya={benimAlacagim} />
+      </div>
+
+      {takas.mesaj && <p className="kart-aciklama">"{takas.mesaj}"</p>}
+
+      <div className="kart-dugmeler">
+        {takas.durum === 'BEKLIYOR' && gelenMi && (
+          <>
+            <button type="button" className="dugme" onClick={() => islemYap('kabul')}>
+              Kabul et
+            </button>
+            <button type="button" className="dugme ikincil" onClick={() => islemYap('red')}>
+              Reddet
+            </button>
+          </>
+        )}
+        {takas.durum === 'BEKLIYOR' && !gelenMi && (
+          <button type="button" className="dugme ikincil" onClick={() => islemYap('iptal')}>
+            İptal et
+          </button>
+        )}
+        {takas.durum === 'KABUL' && (
+          <>
+            <button type="button" className="dugme" onClick={() => islemYap('tamamla')}>
+              Kitaplar el değiştirdi, tamamla
+            </button>
+            <span className="soluk">Buluşup kitapları değiştirdikten sonra basın.</span>
+          </>
+        )}
+      </div>
+      {hata && <p className="hata">{hata}</p>}
+    </div>
+  )
+}
+
+function TakasKitabi({ baslik, kopya }) {
+  return (
+    <div className="takas-kitabi">
+      <small className="soluk">{baslik}</small>
+      <KitapKapagi adres={kopya.fotografUrl || kopya.kitap.kapakUrl} ad={kopya.kitap.ad} />
+      <strong>{kopya.kitap.ad}</strong>
+      <span className="soluk">{kopya.durumAciklama}</span>
+    </div>
+  )
+}
+
+export default TakaslarSayfasi

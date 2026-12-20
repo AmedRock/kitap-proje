@@ -1,5 +1,5 @@
 // Ana sayfa: karşılama + backend bağlantı kontrolü.
-// Kitap ve takas listeleri eklenince burası değişecek.
+// Giriş yapan kullanıcıya hızlı bağlantılar gösterilir.
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -22,7 +22,15 @@ function AnaSayfa() {
       <h1>Kitap Okuma ve Takas Platformu</h1>
 
       {girisYapildi ? (
-        <p>Hoş geldin, {kullanici.adSoyad}.</p>
+        <>
+          <p>Hoş geldin, {kullanici.adSoyad}.</p>
+          <div className="satir">
+            <Link to="/kesfet" className="dugme">Kitap ara</Link>
+            <Link to="/kitap-ekle" className="dugme ikincil">Kitabımı ekle</Link>
+            <Link to="/takaslar" className="dugme ikincil">Takaslarım</Link>
+            <Link to="/raf" className="dugme ikincil">Rafım</Link>
+          </div>
+        </>
       ) : (
         <p>
           Kitaplarını takas etmek için <Link to="/giris">giriş yap</Link> ya da{' '}
