@@ -33,7 +33,7 @@ erDiagram
 | `Topluluk` | topluluklar + topluluk_uyeleri | ad, aciklama, kurucu, uyeler | kurucu otomatik üye, ayrılamaz |
 | `Gonderi` | gonderiler | yazar, icerik, topluluk, kitap | `TemelPaylasim`'dan türer |
 | `Yorum` | yorumlar | yazar, icerik, gonderi | `TemelPaylasim`'dan türer |
-| `AyinKitabiOyu` | ayin_kitabi_oylari | kullanici, kitap, donem ("2026-12") | (kullanici, donem) tekil · ayın kitabı sorguyla bulunur |
+| `AyinKitabiOyu` | ayin_kitabi_oylari | kullanici, kitap, donem ("2026-12") | (kullanici, donem) tekil · ayın kitabı sorguyla bulunur (en çok oy; eşitlikte ilk oyu alan) · oy aynı ay içinde `kitabiDegistir()` ile başka kitaba taşınabilir |
 
 ## Durum geçişleri (Takas)
 

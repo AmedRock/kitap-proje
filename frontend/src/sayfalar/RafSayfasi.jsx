@@ -60,15 +60,16 @@ function RafSayfasi() {
         ))}
       </div>
 
+      {/* Yükleniyor yazısı sadece liste boşken görünür; kaydettikten sonra liste yenilenirken
+          kartlar ekranda kalır, böylece "Kaydedildi" mesajı kaybolmaz. */}
       <YuklemeDurumu
-        yukleniyor={yukleniyor}
+        yukleniyor={yukleniyor && kayitlar.length === 0}
         hata={hata}
         bos={kayitlar.length === 0}
         bosMesaj="Bu listede kitap yok. Kitap sayfasından rafına ekleyebilirsin."
       />
 
-      {!yukleniyor &&
-        kayitlar.map((kayit) => (
+      {kayitlar.map((kayit) => (
           <RafKaydi
             key={kayit.id}
             kayit={kayit}

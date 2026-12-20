@@ -30,6 +30,8 @@ function Menu() {
             <NavLink to="/kitaplarim">Kitaplarım</NavLink>
             <NavLink to="/takaslar">Takaslar</NavLink>
             <NavLink to="/raf">Rafım</NavLink>
+            <NavLink to="/topluluklar">Topluluklar</NavLink>
+            <NavLink to="/ayin-kitabi">Ayın kitabı</NavLink>
             <NavLink to="/profil">@{kullanici.kullaniciAdi}</NavLink>
             <button type="button" className="baglanti-dugme" onClick={cikisaTiklandi}>
               Çıkış

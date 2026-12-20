@@ -1,5 +1,7 @@
 // Backend'e yapılan bütün istekler bu dosyadan geçer.
-// Backend adresi .env dosyasındaki VITE_API_ADRESI değişkeninden okunur.
+// Backend adresi VITE_API_ADRESI değişkeninden okunur (Vercel'de Render adresi).
+// Tanımlı değilse (yerelde) adres boş kalır: istek "/api/..." olarak Vite'a gider,
+// Vite de onu backend'e (localhost:8080) iletir. Ayarı vite.config.js'te.
 //
 // Token varsa her isteğe "Authorization: Bearer <token>" başlığı eklenir.
 // Backend 401 dönerse (token süresi dolmuş ya da geçersiz) oturum silinir
@@ -7,7 +9,7 @@
 
 import { oturumuSil, tokeniGetir } from './tokenDeposu'
 
-const API_ADRESI = import.meta.env.VITE_API_ADRESI || 'http://localhost:8080'
+const API_ADRESI = import.meta.env.VITE_API_ADRESI || ''
 
 export async function istekGonder(yol, ayarlar = {}) {
   const token = tokeniGetir()

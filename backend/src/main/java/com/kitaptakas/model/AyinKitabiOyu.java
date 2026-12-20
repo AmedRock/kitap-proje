@@ -1,5 +1,6 @@
 package com.kitaptakas.model;
 
+import com.kitaptakas.istisna.GecersizIslemHatasi;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -18,6 +19,8 @@ import java.time.ZoneId;
  * OOP:
  * - Kalıtım: TemelVarlik'tan türer.
  * - Static: buAyinDonemi() nesne oluşturmadan çağrılır: AyinKitabiOyu.buAyinDonemi()
+ * - Kapsülleme: kitap alanının setter'ı yok. Oy sadece kitabiDegistir() ile değişir,
+ *   kural (geçmiş ayın oyu değişmez, aynı kitaba tekrar oy olmaz) o metodun içinde.
  */
 @Entity
 @Table(name = "ayin_kitabi_oylari",
@@ -51,6 +54,25 @@ public class AyinKitabiOyu extends TemelVarlik {
     /** Türkiye saatine göre bu ayın dönemi, örneğin "2026-12". */
     public static String buAyinDonemi() {
         return YearMonth.now(TURKIYE_SAATI).toString();
+    }
+
+    /** Bu oy içinde bulunduğumuz aya mı ait? */
+    public boolean buAyaAitMi() {
+        return donem.equals(buAyinDonemi());
+    }
+
+    /**
+     * Kullanıcı bu ayki oyunu başka bir kitaba verir.
+     * Kişi başı ayda 1 oy kuralı bozulmaz: yeni kayıt açılmaz, var olan oy değişir.
+     */
+    public void kitabiDegistir(Kitap yeniKitap) {
+        if (!buAyaAitMi()) {
+            throw new GecersizIslemHatasi("Geçmiş ayların oyu değiştirilemez");
+        }
+        if (kitap.equals(yeniKitap)) {
+            throw new GecersizIslemHatasi("Bu ay zaten bu kitaba oy verdiniz");
+        }
+        this.kitap = yeniKitap;
     }
 
     public Kullanici getKullanici() {

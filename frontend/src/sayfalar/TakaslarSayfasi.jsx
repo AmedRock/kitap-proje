@@ -94,9 +94,10 @@ function TakasKarti({ takas, gelenMi, takasDegisti }) {
       </div>
 
       <div className="takas-kitaplar">
-        <TakasKitabi baslik="Vereceğin" kopya={benimVerecegim} />
+        {/* Takas bittiyse başlıklar geçmiş zamanla yazılır */}
+        <TakasKitabi baslik={takas.durum === 'TAMAMLANDI' ? 'Verdiğin' : 'Vereceğin'} kopya={benimVerecegim} />
         <span className="takas-ok">⇄</span>
-        <TakasKitabi baslik="Alacağın" kopya={benimAlacagim} />
+        <TakasKitabi baslik={takas.durum === 'TAMAMLANDI' ? 'Aldığın' : 'Alacağın'} kopya={benimAlacagim} />
       </div>
 
       {takas.mesaj && <p className="kart-aciklama">"{takas.mesaj}"</p>}

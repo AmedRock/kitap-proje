@@ -1,0 +1,136 @@
+// Topluluklar (/topluluklar). Kullanıcılar arkadaşlarıyla topluluk kurup kitapları konuşur.
+// İki sekme var:
+//   "Bütün topluluklar" → arama yapılabilir, katılmak için topluluğa tıklanır
+//   "Üye olduklarım"    → kullanıcının üye olduğu (ve kurduğu) topluluklar
+// Üstteki "Topluluk kur" düğmesi formu açar; kurulunca yeni topluluğun sayfasına gidilir.
+
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { toplulukKur, topluluklariGetir, topluluklarimiGetir } from '../api/toplulukApi'
+import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
+
+function TopluluklarSayfasi() {
+  const [sekme, setSekme] = useState('hepsi') // 'hepsi' ya da 'benim'
+  const [arama, setArama] = useState('')
+  const [topluluklar, setTopluluklar] = useState([])
+  const [yukleniyor, setYukleniyor] = useState(true)
+  const [hata, setHata] = useState(null)
+  const [formAcik, setFormAcik] = useState(false)
+
+  // Sekme değişince liste yeniden yüklenir
+  useEffect(() => {
+    listeyiYukle(sekme, '')
+  }, [sekme])
+
+  async function listeyiYukle(hangiSekme, aranan) {
+    setYukleniyor(true)
+    setHata(null)
+    try {
+      const liste = hangiSekme === 'benim' ? await topluluklarimiGetir() : await topluluklariGetir(aranan)
+      setTopluluklar(liste)
+    } catch (err) {
+      setHata(err.message)
+    } finally {
+      setYukleniyor(false)
+    }
+  }
+
+  function aramaYap(e) {
+    e.preventDefault()
+    listeyiYukle('hepsi', arama)
+  }
+
+  return (
+    <main className="sayfa">
+      <div className="baslik-satiri">
+        <h1>Topluluklar</h1>
+        <button type="button" className="dugme" onClick={() => setFormAcik(!formAcik)}>
+          {formAcik ? 'Vazgeç' : 'Topluluk kur'}
+        </button>
+      </div>
+
+      {formAcik && <ToplulukKurFormu />}
+
+      <div className="sekmeler">
+        <button type="button" className={sekme === 'hepsi' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('hepsi')}>
+          Bütün topluluklar
+        </button>
+        <button type="button" className={sekme === 'benim' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('benim')}>
+          Üye olduklarım
+        </button>
+      </div>
+
+      {sekme === 'hepsi' && (
+        <form className="filtre" onSubmit={aramaYap}>
+          <input placeholder="Topluluk adı" value={arama} onChange={(e) => setArama(e.target.value)} />
+          <button type="submit" className="dugme ikincil">Ara</button>
+        </form>
+      )}
+
+      <YuklemeDurumu
+        yukleniyor={yukleniyor}
+        hata={hata}
+        bos={topluluklar.length === 0}
+        bosMesaj={sekme === 'benim' ? 'Henüz hiçbir topluluğa üye değilsin.' : 'Topluluk bulunamadı.'}
+      />
+
+      {!yukleniyor && topluluklar.map((t) => <ToplulukKarti key={t.id} topluluk={t} />)}
+    </main>
+  )
+}
+
+function ToplulukKarti({ topluluk }) {
+  return (
+    <div className="kart">
+      <div className="kart-icerik">
+        <Link to={'/topluluk/' + topluluk.id} className="kart-baslik">
+          {topluluk.ad}
+        </Link>
+        {topluluk.aciklama && <p className="kart-aciklama">{topluluk.aciklama}</p>}
+        <div className="soluk">
+          {topluluk.uyeSayisi} üye · Kurucu: @{topluluk.kurucuKullaniciAdi}
+        </div>
+        <div>
+          {topluluk.kurucuMuyum && <span className="etiket">Kurucusun</span>}
+          {topluluk.uyeMiyim && !topluluk.kurucuMuyum && <span className="etiket">Üyesin</span>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Yeni topluluk kurma formu. Kuran kişi otomatik olarak üye olur (backend: Topluluk constructor'ı).
+function ToplulukKurFormu() {
+  const yonlendir = useNavigate()
+  const [ad, setAd] = useState('')
+  const [aciklama, setAciklama] = useState('')
+  const [hata, setHata] = useState(null)
+
+  async function kur(e) {
+    e.preventDefault()
+    setHata(null)
+    try {
+      const yeni = await toplulukKur({ ad, aciklama })
+      yonlendir('/topluluk/' + yeni.id)
+    } catch (err) {
+      setHata(err.message) // örn. "Topluluk adı boş olamaz"
+    }
+  }
+
+  return (
+    <form className="form kutu" onSubmit={kur}>
+      <label>
+        Topluluk adı
+        <input value={ad} onChange={(e) => setAd(e.target.value)} maxLength={100} required />
+      </label>
+      <label>
+        Açıklama (isteğe bağlı)
+        <textarea value={aciklama} onChange={(e) => setAciklama(e.target.value)} maxLength={500} rows={3} />
+      </label>
+      <button type="submit">Kur</button>
+      {hata && <p className="hata">{hata}</p>}
+    </form>
+  )
+}
+
+export default TopluluklarSayfasi

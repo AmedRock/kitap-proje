@@ -6,6 +6,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import KorumaliSayfa from './bilesenler/KorumaliSayfa'
 import Menu from './bilesenler/Menu'
 import AnaSayfa from './sayfalar/AnaSayfa'
+import AyinKitabiSayfasi from './sayfalar/AyinKitabiSayfasi'
 import GirisSayfasi from './sayfalar/GirisSayfasi'
 import KayitSayfasi from './sayfalar/KayitSayfasi'
 import KesfetSayfasi from './sayfalar/KesfetSayfasi'
@@ -15,6 +16,8 @@ import KitaplarimSayfasi from './sayfalar/KitaplarimSayfasi'
 import ProfilSayfasi from './sayfalar/ProfilSayfasi'
 import RafSayfasi from './sayfalar/RafSayfasi'
 import TakaslarSayfasi from './sayfalar/TakaslarSayfasi'
+import ToplulukDetaySayfasi from './sayfalar/ToplulukDetaySayfasi'
+import TopluluklarSayfasi from './sayfalar/TopluluklarSayfasi'
 
 // Giriş gerektiren sayfalar: adres → sayfa
 const KORUMALI_SAYFALAR = [
@@ -24,6 +27,9 @@ const KORUMALI_SAYFALAR = [
   { adres: '/kitaplarim', sayfa: <KitaplarimSayfasi /> },
   { adres: '/takaslar', sayfa: <TakaslarSayfasi /> },
   { adres: '/raf', sayfa: <RafSayfasi /> },
+  { adres: '/topluluklar', sayfa: <TopluluklarSayfasi /> },
+  { adres: '/topluluk/:id', sayfa: <ToplulukDetaySayfasi /> },
+  { adres: '/ayin-kitabi', sayfa: <AyinKitabiSayfasi /> },
   { adres: '/profil', sayfa: <ProfilSayfasi /> },
 ]
 

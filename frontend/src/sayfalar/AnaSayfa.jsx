@@ -29,6 +29,8 @@ function AnaSayfa() {
             <Link to="/kitap-ekle" className="dugme ikincil">Kitabımı ekle</Link>
             <Link to="/takaslar" className="dugme ikincil">Takaslarım</Link>
             <Link to="/raf" className="dugme ikincil">Rafım</Link>
+            <Link to="/topluluklar" className="dugme ikincil">Topluluklar</Link>
+            <Link to="/ayin-kitabi" className="dugme ikincil">Ayın kitabı</Link>
           </div>
         </>
       ) : (

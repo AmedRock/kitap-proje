@@ -12,6 +12,7 @@
 | **Kapsülleme** | `model/Takas.java` | `durum` alanının setter'ı yok. Durum `kabulEt()` / `reddet()` / `iptalEt()` / `tamamla()` ile değişir; yanlış geçişte hata fırlatılır | ✅ |
 | | `model/Topluluk.java` | `getUyeler()` değiştirilemez küme döner; üye sadece `uyeEkle()` / `uyeCikar()` ile değişir | ✅ |
 | | `model/RafKaydi.java` | Puan 1–5 dışında ve "Okudum" listesi dışında verilemez, kontrol `puanVer()` içinde; listeden çıkan kitabın puanı `durumDegistir()` içinde silinir | ✅ |
+| | `model/AyinKitabiOyu.java` | `kitap` alanının setter'ı yok; oy sadece `kitabiDegistir()` ile değişir. Geçmiş ayın oyu ve aynı kitaba tekrar oy o metotta engellenir | ✅ |
 | | `model/TemelVarlik.java` | `id` ve tarih için setter yok | ✅ |
 | | `dto/ApiCevap.java` | Constructor `private`; nesne sadece `basari()` / `hata()` ile oluşur | ✅ |
 | **Kalıtım** | `model/TemelVarlik.java` | Bütün entity'ler bundan türer, `id` ve `olusturmaTarihi` miras alınır | ✅ |
@@ -22,6 +23,7 @@
 | | `istisna/UygulamaHatasi.java` | `abstract getHttpDurumu()`: gövdesi yok, alt sınıflar yazar | ✅ |
 | **Çok biçimlilik** | `istisna/GlobalHataYakalayici.java` | `hata.getHttpDurumu()` çağrılır; 404 / 400 / 401 / 403 / 503 hatanın gerçek türüne göre seçilir | ✅ |
 | | `servis/KitapServisi.java` → `isbnIleBul()` | `List<KitapBilgiServisi>` üzerinde döngü: aynı `kaynak.isbnIleBul()` çağrısı önce `GoogleKitapBilgiServisi`, bulamazsa `OpenLibraryKitapBilgiServisi` kodunu çalıştırır | ✅ |
+| | `servis/GonderiServisi.java` → `silmeYetkisiKontrolEt()` | Parametre tipi üst sınıf `TemelPaylasim`; hem `Gonderi` hem `Yorum` gönderilir, `paylasim.yazariMi()` ikisi için de aynı kodla çalışır (alt sınıf nesnesi üst sınıf değişkeninde) | ✅ |
 | | `servis/KopyaServisi.java` → `fotografYukle()` | `depolamaServisi` alanının tipi arayüz (`DepolamaServisi`); `depolamaServisi.yukle()` çağrılınca çalışma anında `SupabaseDepolamaServisi` kodu çalışır. `KopyaServisi` Supabase'i hiç bilmez | ✅ |
 
 ## Diğer konular
@@ -31,7 +33,9 @@
 | **Arayüz (interface)** | `repository/KullaniciRepository.java` (ve diğer repository'ler) | `JpaRepository`'den türer; `findByEposta()` gibi metotların gövdesi yok, Spring metot adından sorgu üretir | ✅ |
 | | `servis/KitapBilgiServisi.java` | Kendi arayüzümüz; `GoogleKitapBilgiServisi` ve `OpenLibraryKitapBilgiServisi` uygular (`implements`). Yeni kaynak = yeni sınıf, `KitapServisi` değişmez | ✅ |
 | | `servis/DepolamaServisi.java` | Kendi arayüzümüz (`yukle`, `sil`); `SupabaseDepolamaServisi` uygular. Cloudinary'e geçmek = yeni sınıf, `KopyaServisi` değişmez | ✅ |
+| | `repository/ToplulukRepository.java` → `uyeOlduklari()` | `@Query` ile JPQL `member of`: kullanıcı topluluğun `uyeler` kümesinde mi | ✅ |
 | | `repository/KopyaRepository.java` → `takasaAciklardaAra()` | Metot adından üretilemeyecek kadar uzun sorgu `@Query` ile JPQL olarak yazılır (arama + tür + şehir filtresi) | ✅ |
+| | `repository/AyinKitabiOyuRepository.java` → `donemSiralamasi()` | `@Query` ile `group by` + `count()`: oylar sayılır. `select new ...OySayimi(...)` sonucu doğrudan record nesnesine çevirir | ✅ |
 | **Override (ezme)** | `model/TemelVarlik.java` | `Object` sınıfının `equals()` ve `hashCode()` metotları | ✅ |
 | | `istisna/KayitBulunamadiHatasi.java` (ve diğer 4 hata) | `@Override getHttpDurumu()` | ✅ |
 | | `guvenlik/JwtFiltresi.java` | `@Override doFilterInternal()`: Spring'in filtresine kendi token kontrolümüzü yazarız | ✅ |
@@ -44,7 +48,7 @@
 | **Generic** | `dto/ApiCevap.java` | `ApiCevap<T>`: her cevapta farklı veri tipi | ✅ |
 | **Static** | `model/AyinKitabiOyu.java` | `static buAyinDonemi()`: nesne oluşturmadan çağrılır | ✅ |
 | | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
-| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java`, `dto/RafKaydiCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()` / `kayittan()`: entity'yi DTO'ya çevirir | ✅ |
+| | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java`, `dto/RafKaydiCevap.java`, `dto/AyinKitabiCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()` / `kayittan()` / `sayimdan()`: entity'yi DTO'ya çevirir | ✅ |
 | **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
 | | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
 | | `servis/KopyaServisi.java` | `EN_BUYUK_FOTOGRAF_BOYUTU` (2 MB) ve `IZINLI_FOTOGRAF_TURLERI` | ✅ |
@@ -59,15 +63,20 @@
 | | `dto/KopyaCevap.java` | Cevabın içinde bir `KitapCevap` nesnesi var | ✅ |
 | | `dto/TakasCevap.java` | Cevabın içinde iki `KopyaCevap` var (istenen ve teklif edilen), onların içinde de `KitapCevap` | ✅ |
 | | `dto/KitapDegerlendirmeleriCevap.java` | İçinde `List<DegerlendirmeCevap>` var | ✅ |
+| | `dto/GonderiCevap.java`, `dto/ToplulukCevap.java` | Gönderinin içinde `List<YorumCevap>` ve (varsa) `KitapCevap`; topluluğun içinde `List<UyeCevap>` | ✅ |
+| | `dto/AyinKitabiDurumCevap.java` | İçinde öndeki kitap (`AyinKitabiCevap`) ve `List<AyinKitabiCevap>` sıralama; her birinin içinde `KitapCevap` | ✅ |
 | **Koleksiyonlar** | `model/Topluluk.java` | `Set<Kullanici> uyeler` (aynı kişi iki kez eklenemez) | ✅ |
 | | `servis/KopyaServisi.java` | `List<KopyaCevap>` listeler; `durumlariListele()` bir `Map` (`LinkedHashMap`, sırayı korur) döner | ✅ |
 | | `servis/KitapServisi.java` | Spring bütün kaynakları `List<KitapBilgiServisi>` olarak verir (`@Order` sırasıyla) | ✅ |
 | | `servis/RafServisi.java` → `rafOzeti()` | `EnumMap<RafDurumu, Integer>`: anahtarı enum olan Map, her listede kaç kitap var | ✅ |
 | | `servis/KopyaServisi.java` | `Set.of("image/jpeg", ...)`: izinli fotoğraf türleri, `contains()` ile kontrol | ✅ |
+| | `servis/AyinKitabiServisi.java` → `gecmisAylar()` | `LinkedHashMap` + `putIfAbsent()`: sıralı sorgu sonucundan her ayın sadece ilk satırı (kazanan) alınır, sıra korunur | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
 | | `servis/KullaniciServisi.java` | Şifre yanlışsa `throw new HataliGirisHatasi(...)` → 401 | ✅ |
 | | `servis/KopyaServisi.java` | Başkasının kopyasını değiştirmeye çalışınca `throw new YetkisizIslemHatasi(...)` → 403 | ✅ |
 | | `servis/RafServisi.java` | Aynı kitabı rafa ikinci kez ekleme → 400, başkasının raf kaydını değiştirme → 403. Puan kuralı `RafKaydi.puanVer()` içinde | ✅ |
+| | `servis/ToplulukServisi.java`, `servis/GonderiServisi.java` | Tekrar katılma / kurucunun ayrılması → 400 (kural `Topluluk.uyeEkle()` / `uyeCikar()` içinde); üye değilken yazma, başkasının gönderisini silme → 403 | ✅ |
+| | `servis/AyinKitabiServisi.java` | Oy vermeden geri alma → 400; aynı kitaba tekrar oy, geçmiş ayın oyunu değiştirme → 400 (kural `AyinKitabiOyu.kitabiDegistir()` içinde) | ✅ |
 | | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural) | ✅ |
 | | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
 | | `servis/KopyaServisi.java` → `fotografiKontrolEt()` | Boş dosya, yanlış tür, 2 MB üstü → 400. Başkasının kopyasına fotoğraf → 403 | ✅ |

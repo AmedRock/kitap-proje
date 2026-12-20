@@ -64,7 +64,7 @@ public class Topluluk extends TemelVarlik {
     }
 
     public void uyeCikar(Kullanici kullanici) {
-        if (kurucu.equals(kullanici)) {
+        if (kurucuMu(kullanici)) {
             throw new GecersizIslemHatasi("Kurucu topluluktan ayrılamaz.");
         }
         if (!uyeler.remove(kullanici)) {
@@ -74,6 +74,10 @@ public class Topluluk extends TemelVarlik {
 
     public boolean uyeMi(Kullanici kullanici) {
         return uyeler.contains(kullanici);
+    }
+
+    public boolean kurucuMu(Kullanici kullanici) {
+        return kurucu.equals(kullanici);
     }
 
     public int getUyeSayisi() {
