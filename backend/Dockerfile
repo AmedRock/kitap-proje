@@ -14,4 +14,5 @@ WORKDIR /app
 COPY --from=derleme /app/target/kitap-takas.jar app.jar
 EXPOSE 8080
 # Render ücretsiz planda 512 MB bellek var, Java'nın bunun %75'ini kullanmasına izin veriyoruz
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
+# Render'ın saati UTC; kayıt tarihleri Türkiye saatiyle yazılsın diye saat dilimi veriliyor
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-Duser.timezone=Europe/Istanbul", "-jar", "app.jar"]

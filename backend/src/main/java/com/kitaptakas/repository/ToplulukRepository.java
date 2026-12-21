@@ -15,8 +15,16 @@ import java.util.List;
  */
 public interface ToplulukRepository extends JpaRepository<Topluluk, Long> {
 
-    /** Adında aranan metin geçen topluluklar. arama "" ise hepsi gelir. */
-    List<Topluluk> findByAdContainingIgnoreCaseOrderByIdDesc(String arama);
+    /**
+     * Adında aranan metin geçen topluluklar. arama "" ise hepsi gelir.
+     * Türkçe harf farkı gözetilmez, açıklaması KitapRepository.kitapAra() üstünde.
+     */
+    @Query("""
+            SELECT t FROM Topluluk t
+            WHERE LOCATE(:arama, LOWER(TRANSLATE(t.ad, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU'))) > 0
+            ORDER BY t.id DESC
+            """)
+    List<Topluluk> toplulukAra(@Param("arama") String arama);
 
     /**
      * Kullanıcının üye olduğu topluluklar.

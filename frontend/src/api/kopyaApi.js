@@ -26,8 +26,20 @@ export function kopyaGuncelle(id, bilgiler) {
   return putIstegi('/api/kopyalar/' + id, bilgiler)
 }
 
+const EN_BUYUK_FOTOGRAF = 2 * 1024 * 1024 // 2 MB, backend'deki sınırla aynı (KopyaServisi.java)
+
+// Büyük fotoğraf hiç gönderilmez: sunucu büyük dosyada bağlantıyı kesiyor ve kendi mesajı ulaşmıyor.
+// Sorun varsa mesajı, yoksa null döner.
+export function fotografHatasi(dosya) {
+  return dosya.size > EN_BUYUK_FOTOGRAF ? 'Fotoğraf en fazla 2 MB olabilir' : null
+}
+
 // dosya: <input type="file"> ile seçilen dosya. Alan adı backend'de "dosya".
-export function fotografYukle(id, dosya) {
+export async function fotografYukle(id, dosya) {
+  const sorun = fotografHatasi(dosya)
+  if (sorun) {
+    throw new Error(sorun)
+  }
   return dosyaGonder('/api/kopyalar/' + id + '/fotograf', 'dosya', dosya)
 }
 

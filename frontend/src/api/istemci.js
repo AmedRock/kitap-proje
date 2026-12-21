@@ -22,10 +22,17 @@ export async function istekGonder(yol, ayarlar = {}) {
     basliklar.Authorization = 'Bearer ' + token
   }
 
-  const cevap = await fetch(API_ADRESI + yol, {
-    ...ayarlar,
-    headers: basliklar,
-  })
+  // Sunucuya hiç ulaşılamazsa (internet yok, sunucu kapalı) fetch hata fırlatır.
+  // Tarayıcının mesajı İngilizce ("Failed to fetch") olduğu için yerine kendi mesajımız verilir.
+  let cevap
+  try {
+    cevap = await fetch(API_ADRESI + yol, {
+      ...ayarlar,
+      headers: basliklar,
+    })
+  } catch {
+    throw new Error('Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip birazdan tekrar dene.')
+  }
 
   // Token ile gittik ama 401 geldi: oturum artık geçersiz.
   // (Giriş isteğinde token yoktur; yanlış şifrenin 401'i buraya girmez.)

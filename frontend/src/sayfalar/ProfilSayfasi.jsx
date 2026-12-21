@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { profilimiGuncelle, sifremiDegistir } from '../api/kullaniciApi'
 import { useOturum } from '../bilesenler/OturumBaglami'
+import SehirSecici from '../bilesenler/SehirSecici'
 
 function ProfilSayfasi() {
   const { kullanici } = useOturum()
@@ -52,7 +53,7 @@ function ProfilFormu() {
       </label>
       <label>
         Şehir
-        <input value={sehir} onChange={(e) => setSehir(e.target.value)} />
+        <SehirSecici bosYazi="Seçilmedi" deger={sehir} degisti={setSehir} />
       </label>
       {mesaj && <p className="basari">{mesaj}</p>}
       {hata && <p className="hata">{hata}</p>}

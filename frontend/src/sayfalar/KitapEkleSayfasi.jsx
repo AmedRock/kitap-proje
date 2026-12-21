@@ -9,7 +9,7 @@ import SayfaBasligi from '../bilesenler/SayfaBasligi'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { isbnIleBul, kitapEkle } from '../api/kitapApi'
-import { fotografYukle, kopyaDurumlariniGetir, kopyaEkle } from '../api/kopyaApi'
+import { fotografHatasi, fotografYukle, kopyaDurumlariniGetir, kopyaEkle } from '../api/kopyaApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
 
 const BOS_KITAP = { ad: '', yazar: '', isbn: '', kapakUrl: '', tur: '' }
@@ -160,6 +160,14 @@ function KopyaAdimi({ kitap }) {
   async function ekle(olay) {
     olay.preventDefault()
     setHata(null)
+
+    // Fotoğraf çok büyükse kitap eklenmeden söylenir, kullanıcı başka fotoğraf seçebilir
+    const fotografSorunu = dosya ? fotografHatasi(dosya) : null
+    if (fotografSorunu) {
+      setHata(fotografSorunu)
+      return
+    }
+
     setBekleniyor(true)
     let kopya
     try {

@@ -15,6 +15,7 @@ import com.kitaptakas.repository.KullaniciRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
@@ -27,6 +28,9 @@ import java.util.Locale;
 public class KullaniciServisi {
 
     private static final String HATALI_GIRIS_MESAJI = "E-posta veya şifre hatalı";
+
+    /** BCrypt en fazla 72 bayt şifreler. Türkçe harf 2 bayt olduğu için harf sayısı yetmez, bayta bakılır. */
+    private static final int EN_UZUN_SIFRE_BAYT = 72;
 
     private final KullaniciRepository kullaniciRepository;
     private final PasswordEncoder sifreKodlayici;
@@ -51,7 +55,7 @@ public class KullaniciServisi {
             throw new GecersizIslemHatasi("Bu e-posta ile zaten kayıt olunmuş");
         }
 
-        String sifreHash = sifreKodlayici.encode(istek.sifre());
+        String sifreHash = sifreyiKodla(istek.sifre());
         Kullanici kullanici = new Kullanici(
                 istek.adSoyad().trim(), kullaniciAdi, eposta, sifreHash, bosIseNull(istek.sehir()));
         kullaniciRepository.save(kullanici);
@@ -88,7 +92,7 @@ public class KullaniciServisi {
             throw new GecersizIslemHatasi("Mevcut şifre yanlış");
         }
 
-        kullanici.sifreDegistir(sifreKodlayici.encode(istek.yeniSifre()));
+        kullanici.sifreDegistir(sifreyiKodla(istek.yeniSifre()));
         kullaniciRepository.save(kullanici);
     }
 
@@ -99,6 +103,14 @@ public class KullaniciServisi {
     public Kullanici kullaniciBul(Long kullaniciId) {
         return kullaniciRepository.findById(kullaniciId)
                 .orElseThrow(() -> new KayitBulunamadiHatasi("Kullanıcı bulunamadı"));
+    }
+
+    /** Şifrenin hash'ini üretir. Şifre BCrypt sınırını aşıyorsa 400. */
+    private String sifreyiKodla(String sifre) {
+        if (sifre.getBytes(StandardCharsets.UTF_8).length > EN_UZUN_SIFRE_BAYT) {
+            throw new GecersizIslemHatasi("Şifre çok uzun, daha kısa bir şifre seçin");
+        }
+        return sifreKodlayici.encode(sifre);
     }
 
     private GirisCevap girisCevabiOlustur(Kullanici kullanici) {

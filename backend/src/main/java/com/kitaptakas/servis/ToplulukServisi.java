@@ -47,8 +47,7 @@ public class ToplulukServisi {
     /** Bütün topluluklar; arama doluysa adında o metin geçenler. */
     public List<ToplulukCevap> topluluklariListele(Long kullaniciId, String arama) {
         Kullanici bakan = kullaniciServisi.kullaniciBul(kullaniciId);
-        String aranan = (arama == null) ? "" : arama.trim();
-        return cevaplaraCevir(toplulukRepository.findByAdContainingIgnoreCaseOrderByIdDesc(aranan), bakan);
+        return cevaplaraCevir(toplulukRepository.toplulukAra(AramaMetni.sadelestir(arama)), bakan);
     }
 
     /** Giriş yapan kullanıcının üye olduğu topluluklar. */

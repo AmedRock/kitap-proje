@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { kayitOl } from '../api/kullaniciApi'
 import { useOturum } from '../bilesenler/OturumBaglami'
+import SehirSecici from '../bilesenler/SehirSecici'
 
 const BOS_FORM = { adSoyad: '', kullaniciAdi: '', eposta: '', sifre: '', sehir: '' }
 
@@ -72,7 +73,7 @@ function KayitSayfasi() {
 
           <label>
             Şehir (isteğe bağlı)
-            <input name="sehir" value={form.sehir} onChange={alanDegisti} />
+            <SehirSecici bosYazi="Seçilmedi" deger={form.sehir} degisti={(sehir) => setForm({ ...form, sehir })} />
           </label>
 
           {hata && <p className="hata">{hata}</p>}

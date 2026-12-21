@@ -13,6 +13,7 @@ import { kopyalariAra } from '../api/kopyaApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
 import KopyaKarti from '../bilesenler/KopyaKarti'
 import { useOturum } from '../bilesenler/OturumBaglami'
+import SehirSecici from '../bilesenler/SehirSecici'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
 function KesfetSayfasi() {
@@ -107,7 +108,7 @@ function KesfetSayfasi() {
 
         {/* Şehir sadece kopyalarda anlamlı: kitabın sahibinin şehri */}
         {gorunum === 'kopyalar' && (
-          <input aria-label="Şehir" placeholder="Şehir" value={sehir} onChange={(e) => setSehir(e.target.value)} />
+          <SehirSecici aria-label="Şehir" bosYazi="Bütün şehirler" deger={sehir} degisti={setSehir} />
         )}
 
         <button type="submit" className="dugme">

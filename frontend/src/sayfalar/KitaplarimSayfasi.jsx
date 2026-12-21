@@ -100,6 +100,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
 
   function fotografSecildi(olay) {
     const dosya = olay.target.files[0]
+    olay.target.value = '' // aynı dosya yeniden seçilirse de onChange çalışsın
     if (dosya) islemYap(() => fotografYukle(kopya.id, dosya))
   }
 

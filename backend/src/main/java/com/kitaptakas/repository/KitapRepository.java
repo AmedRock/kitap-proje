@@ -26,11 +26,15 @@ public interface KitapRepository extends JpaRepository<Kitap, Long> {
     /**
      * Kitap arama: adında veya yazarında "arama" geçenler, istenirse sadece bir türden.
      * Boş metin ("") filtre uygulanmaz demektir. Ada göre sıralı.
+     *
+     * TRANSLATE tablodaki Türkçe harfleri sadeleştirir (İ → I, ş → s); aranan metni de servis
+     * AramaMetni.sadelestir() ile sadeleştirip verir. Böylece "simyaci", "Simyacı"yı bulur.
+     * LOCATE(aranan, metin): aranan metnin kaçıncı harfte başladığı, geçmiyorsa 0.
      */
     @Query("""
             SELECT k FROM Kitap k
-            WHERE (LOWER(k.ad) LIKE LOWER(CONCAT('%', :arama, '%'))
-                   OR LOWER(k.yazar) LIKE LOWER(CONCAT('%', :arama, '%')))
+            WHERE (LOCATE(:arama, LOWER(TRANSLATE(k.ad, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU'))) > 0
+                   OR LOCATE(:arama, LOWER(TRANSLATE(k.yazar, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU'))) > 0)
               AND (:tur = '' OR LOWER(k.tur) = LOWER(:tur))
             ORDER BY k.ad ASC
             """)

@@ -104,7 +104,7 @@ public class KitapServisi {
      */
     public List<KitapCevap> kitaplariAra(String arama, String tur) {
         List<KitapCevap> cevaplar = new ArrayList<>();
-        for (Kitap kitap : kitapRepository.kitapAra(filtreMetni(arama), filtreMetni(tur))) {
+        for (Kitap kitap : kitapRepository.kitapAra(AramaMetni.sadelestir(arama), filtreMetni(tur))) {
             cevaplar.add(KitapCevap.kitaptan(kitap));
         }
         return cevaplar;

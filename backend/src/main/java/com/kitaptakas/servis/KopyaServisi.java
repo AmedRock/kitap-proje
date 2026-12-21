@@ -87,13 +87,13 @@ public class KopyaServisi {
      * Takasa açık kopyalarda arama ve filtre, en yenisi başta.
      * Üç parametre de boş olabilir; boş olan filtre uygulanmaz, hepsi boşsa bütün liste gelir.
      *
-     * @param arama kitabın adında veya yazarında geçen metin ("orwell", "1984")
+     * @param arama kitabın adında veya yazarında geçen metin ("orwell", "1984"); Türkçe harf farkı gözetilmez
      * @param tur   kitabın türü (tam eşleşme, büyük/küçük harf fark etmez)
-     * @param sehir kopya sahibinin şehri (tam eşleşme, büyük/küçük harf fark etmez)
+     * @param sehir kopya sahibinin şehri (tam eşleşme, büyük/küçük ve Türkçe harf fark etmez)
      */
     public List<KopyaCevap> takasaAcikKopyalariAra(String arama, String tur, String sehir) {
         List<Kopya> kopyalar = kopyaRepository.takasaAciklardaAra(
-                filtreMetni(arama), filtreMetni(tur), filtreMetni(sehir));
+                AramaMetni.sadelestir(arama), filtreMetni(tur), AramaMetni.sadelestir(sehir));
         return cevaplaraCevir(kopyalar);
     }
 

@@ -26,9 +26,12 @@ public interface KopyaRepository extends JpaRepository<Kopya, Long> {
      * Takasa açık kopyalarda arama ve filtre.
      * JPQL: tablo adları yerine sınıf ve alan adları yazılır (Kopya, k.kitap.ad).
      *
-     * - arama: kitabın adında veya yazarında geçer (büyük/küçük harf fark etmez).
-     *          Boş metin ("") her şeyle eşleşir.
+     * - arama: kitabın adında veya yazarında geçer. Boş metin ("") her şeyle eşleşir.
      * - tur, sehir: boş metin ("") ise o filtre uygulanmaz.
+     *
+     * Büyük/küçük ve Türkçe harf fark etmez: "izmir", "İzmir"i bulur. arama ve sehir
+     * AramaMetni.sadelestir() ile sadeleştirilmiş gelir, tablodaki metni TRANSLATE sadeleştirir.
+     * (Açıklaması KitapRepository.kitapAra() üstünde.)
      *
      * Servis boş parametreye null değil "" verir; PostgreSQL null parametrenin tipini
      * bilemediği için "(:tur IS NULL OR ...)" yazımı hata verebiliyor.
@@ -36,10 +39,10 @@ public interface KopyaRepository extends JpaRepository<Kopya, Long> {
     @Query("""
             SELECT k FROM Kopya k
             WHERE k.takasaAcik = true
-              AND (LOWER(k.kitap.ad) LIKE LOWER(CONCAT('%', :arama, '%'))
-                   OR LOWER(k.kitap.yazar) LIKE LOWER(CONCAT('%', :arama, '%')))
+              AND (LOCATE(:arama, LOWER(TRANSLATE(k.kitap.ad, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU'))) > 0
+                   OR LOCATE(:arama, LOWER(TRANSLATE(k.kitap.yazar, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU'))) > 0)
               AND (:tur = '' OR LOWER(k.kitap.tur) = LOWER(:tur))
-              AND (:sehir = '' OR LOWER(k.sahip.sehir) = LOWER(:sehir))
+              AND (:sehir = '' OR LOWER(TRANSLATE(k.sahip.sehir, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU')) = :sehir)
             ORDER BY k.id DESC
             """)
     List<Kopya> takasaAciklardaAra(@Param("arama") String arama,
