@@ -18,7 +18,7 @@ import { donemYaz } from '../bilesenler/tarihYaz'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
 const BEGENI_PUANI = 4 // "En beğendiklerim"e girmek için en az bu puan
-const EN_COK_KITAP = 5 // özetteki her bölümde en çok bu kadar kitap; tamamı Rafım sayfasında
+const EN_COK_KITAP = 5 // özetteki her bölümde en çok bu kadar kitap; tamamı Kitaplığım > Okuma listem'de
 
 function ProfilSayfasi() {
   const { kullanici } = useOturum()
@@ -95,9 +95,9 @@ function ProfilOzeti() {
       )}
 
       <div className="profil-sayilari">
-        <SayiKutusu adres="/raf" sayi={okunanlar.length} ad="Okunan kitap" />
+        <SayiKutusu adres="/kitapligim/okuma-listem" sayi={okunanlar.length} ad="Okunan kitap" />
         <SayiKutusu adres="/takaslar" sayi={tamamlananlar.length} ad="Tamamlanan takas" />
-        <SayiKutusu adres="/kitaplarim" sayi={takasaAciklar.length} ad="Takasa açık kitap" />
+        <SayiKutusu adres="/kitapligim" sayi={takasaAciklar.length} ad="Takasa açık kitap" />
         <SayiKutusu adres="/topluluklar" sayi={veri.topluluklar.length} ad="Topluluk" />
       </div>
 
@@ -115,7 +115,7 @@ function ProfilOzeti() {
         <KitapSirasi kayitlar={begenilenler} />
       ) : (
         <p className="soluk">
-          Okuduğun kitaplara {BEGENI_PUANI} ya da 5 yıldız verince burada görünür. <Link to="/raf">Rafıma git</Link>
+          Okuduğun kitaplara {BEGENI_PUANI} ya da 5 yıldız verince burada görünür. <Link to="/kitapligim/okuma-listem">Okuma listeme git</Link>
         </p>
       )}
 

@@ -26,9 +26,8 @@ function Menu() {
               onClick={() => setAcik(false)}>
               <NavLink to="/" end>Ana sayfa</NavLink>
               <NavLink to="/kesfet">Keşfet</NavLink>
-              <NavLink to="/kitaplarim">Kitaplarım</NavLink>
+              <NavLink to="/kitapligim">Kitaplığım</NavLink>
               <NavLink to="/takaslar">Takaslar</NavLink>
-              <NavLink to="/raf">Rafım</NavLink>
               <NavLink to="/topluluklar">Topluluklar</NavLink>
               <NavLink to="/ayin-kitabi">Ayın kitabı</NavLink>
               <NavLink className="profil-link" to="/profil" title={kullanici.kullaniciAdi}>

@@ -25,9 +25,10 @@ const KORUMALI_SAYFALAR = [
   { adres: '/kesfet', sayfa: <KesfetSayfasi /> },
   { adres: '/kitap/:id', sayfa: <KitapDetaySayfasi /> },
   { adres: '/kitap-ekle', sayfa: <KitapEkleSayfasi /> },
-  { adres: '/kitaplarim', sayfa: <KitaplarimSayfasi /> },
+  // Kitaplığım: iki sekme, iki adres (ortak başlık: bilesenler/KitaplikBasligi.jsx)
+  { adres: '/kitapligim', sayfa: <KitaplarimSayfasi /> },
+  { adres: '/kitapligim/okuma-listem', sayfa: <RafSayfasi /> },
   { adres: '/takaslar', sayfa: <TakaslarSayfasi /> },
-  { adres: '/raf', sayfa: <RafSayfasi /> },
   { adres: '/topluluklar', sayfa: <TopluluklarSayfasi /> },
   { adres: '/topluluk/:id', sayfa: <ToplulukDetaySayfasi /> },
   { adres: '/ayin-kitabi', sayfa: <AyinKitabiSayfasi /> },

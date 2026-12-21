@@ -9,7 +9,7 @@ import './AnaSayfa.css'
 
 const BOLUMLER = [
   { tur: 'takas', adres: '/takaslar', ad: 'Kitap takası', aciklama: 'Okuduğun kitapları başka okurların kitaplarıyla takas et.' },
-  { tur: 'raf', adres: '/raf', ad: 'Okuma rafı', aciklama: 'Okuduklarını ve okumak istediklerini rafında tut.' },
+  { tur: 'raf', adres: '/kitapligim/okuma-listem', ad: 'Okuma listesi', aciklama: 'Okuduklarını ve okumak istediklerini listende tut.' },
   { tur: 'topluluk', adres: '/topluluklar', ad: 'Topluluklar', aciklama: 'Sevdiğin kitapları diğer okurlarla konuş.' },
   { tur: 'odul', adres: '/ayin-kitabi', ad: 'Ayın kitabı', aciklama: 'Oyunu ver, ayın kitabını diğer okurlarla birlikte seç.' },
 ]
@@ -32,7 +32,7 @@ function AnaSayfa() {
           ) : (
             <>
               <h1>Bir kitap ver,<br /><em>bir dünya al.</em></h1>
-              <p>Kitaplarını takas et, okuma rafını oluştur ve kitap tutkunlarıyla bir araya gel.</p>
+              <p>Kitaplarını takas et, okuma listeni oluştur ve kitap tutkunlarıyla bir araya gel.</p>
               <div className="satir">
                 <Link to="/kayit" className="dugme">Ücretsiz katıl <ArrowRight /></Link>
                 <Link to="/giris" className="dugme ikincil">Giriş yap</Link>

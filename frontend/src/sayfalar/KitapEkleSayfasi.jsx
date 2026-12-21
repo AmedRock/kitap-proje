@@ -229,7 +229,7 @@ function KopyaAdimi({ kitap }) {
     }
 
     // Fotoğraflar kopya eklendikten sonra sırayla yüklenir (önce kopyanın id'si lazım).
-    // Biri yüklenemezse kopya yine eklenmiştir; kullanıcı Kitaplarım'dan tekrar deneyebilir.
+    // Biri yüklenemezse kopya yine eklenmiştir; kullanıcı Kitaplığım'dan tekrar deneyebilir.
     let uyari = null
     try {
       for (const secilen of secilenler) {
@@ -238,7 +238,7 @@ function KopyaAdimi({ kitap }) {
     } catch (err) {
       uyari = 'Kitap eklendi ama fotoğrafların hepsi yüklenemedi: ' + err.message
     }
-    yonlendir('/kitaplarim', { state: { uyari } })
+    yonlendir('/kitapligim', { state: { uyari } })
   }
 
   return (

@@ -1,14 +1,15 @@
-// Okuma rafım (/raf). Üstte listeler (sayılarıyla), altta seçili listedeki kitaplar.
-// Her kitap için liste, puan ve yorum değiştirilebilir, kitap raftan çıkarılabilir.
+// Kitaplığım > Okuma listem (/kitapligim/okuma-listem). Kodda ve backend'de adı "raf". Üstte listeler (sayılarıyla), altta seçili listedeki kitaplar.
+// Her kitap için liste, puan ve yorum değiştirilebilir, kitap listeden çıkarılabilir.
 // Yıldıza basınca puan hemen kaydedilir; liste ve yorum için "Kaydet" düğmesi var.
 // Kural: puan (1-5) sadece "Okudum" listesindeki kitaba verilir (backend: model/RafKaydi.java).
-// Rafa kitap ekleme kitap sayfasından yapılır.
+// Listeye kitap ekleme kitap sayfasından ya da "Elimdeki kitaplar" sekmesinden yapılır.
 
-import SayfaBasligi from '../bilesenler/SayfaBasligi'
+import { Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { rafDurumlariniGetir, rafimiGetir, rafKaydiniGuncelle, rafOzetiniGetir, raftanCikar } from '../api/rafApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
+import KitaplikBasligi from '../bilesenler/KitaplikBasligi'
 import YildizSecici from '../bilesenler/YildizSecici'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
@@ -51,8 +52,12 @@ function RafSayfasi() {
   }
 
   return (
-    <main className="sayfa">
-      <SayfaBasligi baslik="Okuma rafım" cizim="raf" />
+    <main className="sayfa genis">
+      <KitaplikBasligi aciklama="Okumak istediğin, okuduğun ve bitirdiğin kitaplar. Kitabın sende olması gerekmez.">
+        <Link to="/kesfet" className="dugme">
+          <Search size={18} /> Kitap bul
+        </Link>
+      </KitaplikBasligi>
 
       <div className="sekmeler raf-sekmeleri">
         <button type="button" aria-pressed={secili === ''} className={secili === '' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('')}>
@@ -76,10 +81,11 @@ function RafSayfasi() {
         yukleniyor={yukleniyor}
         hata={hata}
         bos={kayitlar.length === 0}
-        bosMesaj="Bu listede kitap yok. Kitap sayfasından rafına ekleyebilirsin."
+        bosMesaj="Bu listede kitap yok. Bir kitabın sayfasından okuma listene ekleyebilirsin."
       />
 
-      {kayitlar.map((kayit) => (
+      <div className="kart-liste">
+        {kayitlar.map((kayit) => (
           <RafKaydi
             key={kayit.id}
             kayit={kayit}
@@ -87,10 +93,7 @@ function RafSayfasi() {
             degisti={() => setYenileme((sayi) => sayi + 1)} // listesi değişen kitap başka sekmeye geçebilir
           />
         ))}
-
-      <p>
-        <Link to="/kesfet">Rafına kitap eklemek için kitap ara</Link>
-      </p>
+      </div>
     </main>
   )
 }
@@ -137,7 +140,7 @@ function RafKaydi({ kayit, durumlar, degisti }) {
   }
 
   async function cikar() {
-    if (!window.confirm(kayit.kitap.ad + ' rafından çıkarılsın mı?')) return
+    if (!window.confirm(kayit.kitap.ad + ' okuma listenden çıkarılsın mı?')) return
     try {
       await raftanCikar(kayit.id)
       degisti()
@@ -176,7 +179,7 @@ function RafKaydi({ kayit, durumlar, degisti }) {
             Kaydet
           </button>
           <button type="button" className="dugme ikincil" onClick={cikar}>
-            Raftan çıkar
+            Listeden çıkar
           </button>
           {mesaj && <span className="basari">{mesaj}</span>}
         </div>

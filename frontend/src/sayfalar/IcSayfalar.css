@@ -140,7 +140,7 @@
 .galeri-dugme[aria-pressed='true'], .form .galeri-dugme[aria-pressed='true'] { border-color: var(--mavi); }
 .sil-isareti { position: absolute; top: -4px; right: -4px; padding: 1px; border-radius: 50%; background: #b3261e; color: white; }
 
-/* Keşfet, kitaplarım ve kitap detayı */
+/* Keşfet, kitaplığım ve kitap detayı */
 .kart-liste, .kitap-izgarasi { display: grid; gap: 22px; align-items: start; }
 .genis .kart-liste { align-items: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .kart {
@@ -194,6 +194,16 @@
 .kitap-ust h1 + p { font-size: 19px; }
 .kitap-ust .satir { margin-bottom: 0; }
 .form .kitap-ust strong { font: 650 24px/1.2 var(--serif); }
+
+/* Kitaplığım */
+.sekme:is(a) { text-align: center; }
+.sekme:is(a):hover { text-decoration: none; }
+.sekme-aciklamasi { margin: -6px 0 24px; }
+.okuma-satiri { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 14px; }
+/* Okuma durumu filtresi, üstteki sekmelerle karışmasın diye hap şeklinde */
+.raf-sekmeleri { border: none; gap: 8px; }
+.raf-sekmeleri .sekme { margin: 0; padding: 7px 14px; border: 1px solid var(--cizgi); border-radius: 30px; background: white; font-size: 14px; }
+.raf-sekmeleri .secili { background: #e1ebff; border-color: transparent; }
 
 /* Raf ve takas */
 .sekme span { background: #e8edf7; padding: 2px 7px; border-radius: 8px; font-size: 13px; }
@@ -303,9 +313,8 @@
   .sekmeler { gap: 5px 18px; }
   .sekme { font-size: 14px; }
   .sekme span { font-size: 12px; }
-  .raf-sekmeleri { display: grid; grid-template-columns: 1fr 1fr; border: none; }
-  .raf-sekmeleri .sekme { display: flex; align-items: center; justify-content: center; gap: 6px; text-wrap: balance; padding: 8px 4px; border: none; border-radius: 9px; }
-  .raf-sekmeleri .secili { background: #e1ebff; }
+  .raf-sekmeleri { display: grid; grid-template-columns: 1fr 1fr; }
+  .raf-sekmeleri .sekme { display: flex; align-items: center; justify-content: center; gap: 6px; text-wrap: balance; padding: 8px 4px; }
   .kart { padding: 18px; gap: 16px; }
   .kapak { width: 86px; font-size: 12px; }
   .cilt:not(.buyuk) span { width: 76%; letter-spacing: -.025em; }

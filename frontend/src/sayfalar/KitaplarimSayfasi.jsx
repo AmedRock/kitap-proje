@@ -1,9 +1,9 @@
-// Kitaplarım (/kitaplarim): giriş yapan kullanıcının kopyaları.
+// Kitaplığım > Elimdeki kitaplar (/kitapligim): giriş yapan kullanıcının kopyaları.
 // Her kitap için: takasa aç / takastan kaldır, durum ve açıklamayı düzenle, fotoğraf ekle / sil.
 // Kopya silme yok (takas kaydı kopyaya bağlı), yerine "takastan kaldır" kullanılır.
+// Karttaki "Okuma listeme ekle" kitabı diğer sekmeye (RafSayfasi.jsx) ekler.
 
-import SayfaBasligi from '../bilesenler/SayfaBasligi'
-import { Camera, Plus, Pencil, X } from 'lucide-react'
+import { BookmarkCheck, BookmarkPlus, Camera, Plus, Pencil, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import {
@@ -15,7 +15,9 @@ import {
   takasaAc,
   takastanKaldir,
 } from '../api/kopyaApi'
+import { rafaEkle, rafimiGetir } from '../api/rafApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
+import KitaplikBasligi from '../bilesenler/KitaplikBasligi'
 import KopyaKarti from '../bilesenler/KopyaKarti'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
@@ -25,6 +27,7 @@ function KitaplarimSayfasi() {
   const [uyari] = useState(konum.state?.uyari) // kitap ekleme sayfasından gelen fotoğraf uyarısı
   const [kopyalar, setKopyalar] = useState([])
   const [durumlar, setDurumlar] = useState({})
+  const [okumaListesi, setOkumaListesi] = useState(null) // raf kayıtları; null = henüz yüklenmedi
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState(null)
 
@@ -38,9 +41,14 @@ function KitaplarimSayfasi() {
       .finally(() => setYukleniyor(false))
   }, [])
 
+  // Kartlarda "okuma listende" bilgisini göstermek için. Yüklenemezse sadece o satır görünmez.
+  useEffect(() => {
+    rafimiGetir().then(setOkumaListesi).catch(() => {})
+  }, [])
+
   // Uyarı bir kez gösterilir: adresten silinir ki sayfa yenilenince yeniden çıkmasın
   useEffect(() => {
-    if (uyari) yonlendir('/kitaplarim', { replace: true, state: null })
+    if (uyari) yonlendir('/kitapligim', { replace: true, state: null })
   }, [uyari, yonlendir])
 
   // Bir kopya değişince (backend güncel halini döner) listedeki eski hali yenisiyle değiştirilir
@@ -50,11 +58,11 @@ function KitaplarimSayfasi() {
 
   return (
     <main className="sayfa genis">
-      <SayfaBasligi baslik="Kitaplarım" cizim="raf">
+      <KitaplikBasligi aciklama="Sende olan kitaplar. Takasa açtıkların Keşfet'te görünür, diğer okurlar teklif gönderebilir.">
         <Link to="/kitap-ekle" className="dugme">
           <Plus size={18} /> Kitap ekle
         </Link>
-      </SayfaBasligi>
+      </KitaplikBasligi>
 
       {/* Kitap ekleme sayfasından fotoğraf hatasıyla gelindiyse */}
       {uyari && <p className="hata">{uyari}</p>}
@@ -68,12 +76,57 @@ function KitaplarimSayfasi() {
 
       <div className="kart-liste">
         {kopyalar.map((kopya) => (
-          <KopyaKarti key={kopya.id} kopya={kopya}>
+          <KopyaKarti
+            key={kopya.id}
+            kopya={kopya}
+            ek={okumaListesi && (
+              <OkumaListesiSatiri
+                kitapId={kopya.kitap.id}
+                kayit={okumaListesi.find((k) => k.kitap.id === kopya.kitap.id)}
+                eklendi={(yeniKayit) => setOkumaListesi((eskiListe) => [...eskiListe, yeniKayit])}
+              />
+            )}
+          >
             <KopyaIslemleri kopya={kopya} durumlar={durumlar} kopyaDegisti={kopyaDegisti} />
           </KopyaKarti>
         ))}
       </div>
     </main>
+  )
+}
+
+// Kitap okuma listesindeyse durumunu gösterir, değilse ekleme düğmesini.
+// Düğme kitabı "Okumak istiyorum" olarak ekler; durum, puan ve yorum Okuma listem sekmesinden değişir.
+function OkumaListesiSatiri({ kitapId, kayit, eklendi }) {
+  const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
+
+  async function ekle() {
+    setHata(null)
+    setBekleniyor(true) // cevap gelene kadar düğme kapalı, çift tıklama iki istek göndermez
+    try {
+      eklendi(await rafaEkle({ kitapId, rafDurumu: 'OKUMAK_ISTIYORUM', puan: null, yorum: null }))
+    } catch (err) {
+      setHata(err.message)
+      setBekleniyor(false)
+    }
+  }
+
+  if (kayit) {
+    return (
+      <Link to="/kitapligim/okuma-listem" className="okuma-satiri">
+        <BookmarkCheck size={16} /> Okuma listende: {kayit.rafDurumuAciklama}
+      </Link>
+    )
+  }
+
+  return (
+    <>
+      <button type="button" className="baglanti-dugme okuma-satiri" disabled={bekleniyor} onClick={ekle}>
+        <BookmarkPlus size={16} /> Okuma listeme ekle
+      </button>
+      {hata && <span className="hata">{hata}</span>}
+    </>
   )
 }
 

@@ -1,5 +1,5 @@
 // Kitap sayfası (/kitap/:id). Üç bölüm:
-//   1. Fotoğraf galerisi + kitap bilgisi + rafa ekleme
+//   1. Fotoğraf galerisi + kitap bilgisi + okuma listesine ekleme
 //   2. Bu kitabın takasa açık kopyaları; başkasının kopyasına takas teklifi gönderilir
 //   3. Okuyanların puanları ve yorumları
 
@@ -93,7 +93,7 @@ function KitapDetay({ id }) {
   )
 }
 
-// Kitabı rafa ekler. Puan ve yorum raf sayfasından verilir; burada sadece liste seçilir.
+// Kitabı okuma listesine (raf) ekler. Puan ve yorum Okuma listem sekmesinden verilir; burada sadece liste seçilir.
 function RafaEkleFormu({ kitapId }) {
   const [durumlar, setDurumlar] = useState({})
   const [secilen, setSecilen] = useState('OKUMAK_ISTIYORUM')
@@ -111,7 +111,7 @@ function RafaEkleFormu({ kitapId }) {
     setBekleniyor(true) // cevap gelene kadar düğme kapalı, çift tıklama iki istek göndermez
     try {
       await rafaEkle({ kitapId, rafDurumu: secilen, puan: null, yorum: null })
-      setMesaj('Rafına eklendi')
+      setMesaj('Okuma listene eklendi')
     } catch (err) {
       setHata(err.message) // örn. "Bu kitap zaten rafınızda"
     } finally {
@@ -129,11 +129,11 @@ function RafaEkleFormu({ kitapId }) {
         ))}
       </select>
       <button type="button" className="dugme" disabled={bekleniyor} onClick={ekle}>
-        <BookmarkPlus size={17} /> Rafa ekle
+        <BookmarkPlus size={17} /> Okuma listeme ekle
       </button>
       {mesaj && (
         <span className="basari">
-          {mesaj} · <Link to="/raf">Rafım</Link>
+          {mesaj} · <Link to="/kitapligim/okuma-listem">Listeme git</Link>
         </span>
       )}
       {hata && <span className="hata">{hata}</span>}
@@ -203,7 +203,7 @@ function TakasTeklifFormu({ istenenKopyaId }) {
     return (
       <span className="soluk">
         Teklif için takasa açık bir kitabın olmalı: <Link to="/kitap-ekle">Kitap ekle</Link> ya da{' '}
-        <Link to="/kitaplarim">Kitaplarım</Link>'dan birini takasa aç.
+        <Link to="/kitapligim">Kitaplığım</Link>'dan birini takasa aç.
       </span>
     )
   }
