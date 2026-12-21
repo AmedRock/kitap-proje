@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router'
 import { isbnIleBul, kitapEkle } from '../api/kitapApi'
 import { fotografHatasi, fotografYukle, kopyaDurumlariniGetir, kopyaEkle } from '../api/kopyaApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
+import { TURLER, listedekiTur } from '../bilesenler/kitapTurleri'
 
 const BOS_KITAP = { ad: '', yazar: '', isbn: '', kapakUrl: '', tur: '' }
 
@@ -88,7 +89,7 @@ function KitapBilgiAdimi({ ilkBilgi, kaydedildi }) {
     yazar: ilkBilgi.yazar || '',
     isbn: ilkBilgi.isbn || '',
     kapakUrl: ilkBilgi.kapakUrl || '',
-    tur: ilkBilgi.tur || '',
+    tur: listedekiTur(ilkBilgi.tur),
   })
   const [hata, setHata] = useState(null)
   const [bekleniyor, setBekleniyor] = useState(false)
@@ -124,8 +125,15 @@ function KitapBilgiAdimi({ ilkBilgi, kaydedildi }) {
         <input name="yazar" value={form.yazar} onChange={alanDegisti} required />
       </label>
       <label>
-        Tür
-        <input name="tur" value={form.tur} onChange={alanDegisti} placeholder="Roman, Bilim, Tarih..." />
+        Tür (isteğe bağlı)
+        <select name="tur" value={form.tur} onChange={alanDegisti}>
+          <option value="">Tür seç</option>
+          {TURLER.map((tur) => (
+            <option key={tur} value={tur}>
+              {tur}
+            </option>
+          ))}
+        </select>
       </label>
       <label>
         ISBN
