@@ -200,6 +200,17 @@
 .secili span { background: var(--mavi); color: white; }
 .raf-kaydi .satir { margin-block: 9px; }
 .raf-kaydi .kart-dugmeler { margin-top: 8px; }
+.yildiz-secici { display: flex; }
+.yildiz-secici button { padding: 8px 4px; color: #b3bfd3; }
+.yildiz-secici button:disabled { opacity: 1; }
+.yildiz-secici .yanik { color: #e09600; }
+.yildiz-secici .yanik svg { fill: currentColor; }
+/* Fareyle üzerine gelince o yıldıza kadar olanlar yanar (dokunmatik ekranda çalışmaz) */
+@media (hover: hover) {
+  .yildiz-secici:hover button { color: #e09600; }
+  .yildiz-secici:hover button:hover ~ button { color: #b3bfd3; }
+  .yildiz-secici:hover button:hover ~ button svg { fill: none; }
+}
 .takas-ust { margin-bottom: 20px; font-weight: 650; }
 .takas-kitaplar {
   display: grid;

@@ -1,5 +1,6 @@
 // Okuma rafım (/raf). Üstte listeler (sayılarıyla), altta seçili listedeki kitaplar.
 // Her kitap için liste, puan ve yorum değiştirilebilir, kitap raftan çıkarılabilir.
+// Yıldıza basınca puan hemen kaydedilir; liste ve yorum için "Kaydet" düğmesi var.
 // Kural: puan (1-5) sadece "Okudum" listesindeki kitaba verilir (backend: model/RafKaydi.java).
 // Rafa kitap ekleme kitap sayfasından yapılır.
 
@@ -8,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { rafDurumlariniGetir, rafimiGetir, rafKaydiniGuncelle, rafOzetiniGetir, raftanCikar } from '../api/rafApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
+import YildizSecici from '../bilesenler/YildizSecici'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
 function RafSayfasi() {
@@ -95,28 +97,43 @@ function RafSayfasi() {
 
 function RafKaydi({ kayit, durumlar, degisti }) {
   const [rafDurumu, setRafDurumu] = useState(kayit.rafDurumu)
-  const [puan, setPuan] = useState(kayit.puan || '')
+  const [puan, setPuan] = useState(kayit.puan) // null = puan yok
   const [yorum, setYorum] = useState(kayit.yorum || '')
   const [mesaj, setMesaj] = useState(null)
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false) // cevap gelene kadar düğmeler kapalı
 
   const puanVerilebilir = rafDurumu === 'OKUDUM'
 
-  async function kaydet() {
+  // Kaydedilirse true döner
+  async function kaydet(kaydedilecekPuan) {
     setMesaj(null)
     setHata(null)
+    setBekleniyor(true)
     try {
       await rafKaydiniGuncelle(kayit.id, {
         rafDurumu,
         // "Okudum" değilse puan gönderilmez; boş puan ve yorum null gider (backend siler)
-        puan: puanVerilebilir && puan ? Number(puan) : null,
+        puan: puanVerilebilir ? kaydedilecekPuan : null,
         yorum: yorum || null,
       })
       setMesaj('Kaydedildi')
       degisti()
+      return true
     } catch (err) {
       setHata(err.message)
+      return false
+    } finally {
+      setBekleniyor(false)
     }
+  }
+
+  // Yıldızlar hemen yanar; kayıt başarısız olursa eski puana döner
+  async function puanVer(yeniPuan) {
+    const eskiPuan = puan
+    setPuan(yeniPuan)
+    const kaydedildi = await kaydet(yeniPuan)
+    if (!kaydedildi) setPuan(eskiPuan)
   }
 
   async function cikar() {
@@ -148,21 +165,14 @@ function RafKaydi({ kayit, durumlar, degisti }) {
           </select>
 
           {puanVerilebilir && (
-            <select aria-label="Puan" value={puan} onChange={(e) => setPuan(e.target.value)}>
-              <option value="">Puan yok</option>
-              {[1, 2, 3, 4, 5].map((p) => (
-                <option key={p} value={p}>
-                  {'★'.repeat(p)}
-                </option>
-              ))}
-            </select>
+            <YildizSecici puan={puan} degisti={puanVer} kapali={bekleniyor} />
           )}
         </div>
 
         <textarea aria-label="Yorumun" value={yorum} onChange={(e) => setYorum(e.target.value)} rows={2} placeholder="Yorumun (isteğe bağlı)" />
 
         <div className="kart-dugmeler">
-          <button type="button" className="dugme" onClick={kaydet}>
+          <button type="button" className="dugme" disabled={bekleniyor} onClick={() => kaydet(puan)}>
             Kaydet
           </button>
           <button type="button" className="dugme ikincil" onClick={cikar}>
