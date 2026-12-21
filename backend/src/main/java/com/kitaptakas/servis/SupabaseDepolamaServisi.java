@@ -102,7 +102,7 @@ public class SupabaseDepolamaServisi implements DepolamaServisi {
         }
     }
 
-    /** "image/png" -> ".png". KopyaServisi sadece bu üç türe izin verir. */
+    /** "image/png" -> ".png". FotografKontrolu sadece bu üç türe izin verir. */
     private String uzantiBul(String icerikTuru) {
         return switch (icerikTuru) {
             case "image/png" -> ".png";

@@ -8,6 +8,7 @@ import com.kitaptakas.istisna.KayitBulunamadiHatasi;
 import com.kitaptakas.model.Kitap;
 import com.kitaptakas.repository.KitapRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,7 +18,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Kitap (eser) işlemleri: ISBN ile bulma, kaydetme, arama.
+ * Kitap (eser) işlemleri: ISBN ile bulma, kaydetme, kapak fotoğrafı yükleme, arama.
  *
  * Her eser sistemde bir kez kayıtlıdır. Aynı ISBN ile tekrar eklenmek istenirse
  * yeni kayıt açılmaz, var olan kitap döner.
@@ -36,10 +37,14 @@ public class KitapServisi {
 
     private final KitapRepository kitapRepository;
     private final List<KitapBilgiServisi> bilgiKaynaklari;
+    private final DepolamaServisi depolamaServisi;
 
-    public KitapServisi(KitapRepository kitapRepository, List<KitapBilgiServisi> bilgiKaynaklari) {
+    public KitapServisi(KitapRepository kitapRepository,
+                        List<KitapBilgiServisi> bilgiKaynaklari,
+                        DepolamaServisi depolamaServisi) {
         this.kitapRepository = kitapRepository;
         this.bilgiKaynaklari = bilgiKaynaklari;
+        this.depolamaServisi = depolamaServisi;
     }
 
     /**
@@ -97,6 +102,22 @@ public class KitapServisi {
         }
 
         Kitap kitap = new Kitap(ad, yazar, isbn, kapakUrl, tur);
+        kitapRepository.save(kitap);
+        return KitapCevap.kitaptan(kitap);
+    }
+
+    /**
+     * Kapağı olmayan kitaba kapak fotoğrafı yükler.
+     * Kitap herkesin ortak kaydıdır, bu yüzden var olan kapak değiştirilemez (400).
+     */
+    public KitapCevap kapakYukle(Long kitapId, MultipartFile dosya) {
+        Kitap kitap = kitapBul(kitapId);
+        if (kitap.getKapakUrl() != null) {
+            throw new GecersizIslemHatasi("Bu kitabın kapağı zaten var");
+        }
+        FotografKontrolu.kontrolEt(dosya);
+
+        kitap.kapakEkle(depolamaServisi.yukle(dosya, "kapaklar"));
         kitapRepository.save(kitap);
         return KitapCevap.kitaptan(kitap);
     }

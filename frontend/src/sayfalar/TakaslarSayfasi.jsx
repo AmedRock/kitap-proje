@@ -11,6 +11,7 @@ import { ArrowLeftRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { gelenTakaslariGetir, gidenTakaslariGetir, takasIslemiYap } from '../api/takasApi'
 import KitapKapagi from '../bilesenler/KitapKapagi'
+import { kopyaFotograflari } from '../bilesenler/kopyaFotograflari'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
 const DURUM_ADLARI = {
@@ -168,7 +169,7 @@ function TakasKitabi({ baslik, kopya }) {
   return (
     <div className="takas-kitabi">
       <small className="soluk">{baslik}</small>
-      <KitapKapagi adres={kopya.fotografUrl || kopya.kitap.kapakUrl} ad={kopya.kitap.ad} />
+      <KitapKapagi adres={kopyaFotograflari(kopya)[0]} ad={kopya.kitap.ad} />
       <strong>{kopya.kitap.ad}</strong>
       <span className="soluk">{kopya.durumAciklama}</span>
     </div>

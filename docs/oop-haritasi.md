@@ -47,12 +47,13 @@
 | | `istisna/KayitBulunamadiHatasi.java` | `super(mesaj)` | ✅ |
 | **Generic** | `dto/ApiCevap.java` | `ApiCevap<T>`: her cevapta farklı veri tipi | ✅ |
 | **Static** | `model/AyinKitabiOyu.java` | `static buAyinDonemi()`: nesne oluşturmadan çağrılır | ✅ |
+| | `servis/FotografKontrolu.java` | `static kontrolEt()`: kapak ve kopya fotoğrafı aynı kuralları kullanır | ✅ |
 | | `servis/AramaMetni.java` | `static sadelestir()`: Türkçe harfleri sadeleştirir; `final` sınıf, private constructor | ✅ |
 | | `dto/ApiCevap.java` | `static basari()` / `hata()` fabrika metotları | ✅ |
 | | `dto/KullaniciCevap.java`, `dto/KitapCevap.java`, `dto/KopyaCevap.java`, `dto/TakasCevap.java`, `dto/RafKaydiCevap.java`, `dto/AyinKitabiCevap.java` | `static kullanicidan()` / `kitaptan()` / `kopyadan()` / `takastan()` / `kayittan()` / `sayimdan()`: entity'yi DTO'ya çevirir | ✅ |
 | **final / sabit** | `model/RafKaydi.java` | `public static final int EN_YUKSEK_PUAN = 5` | ✅ |
 | | `dto/ApiCevap.java` | Değişmeyen alanlar | ✅ |
-| | `servis/KopyaServisi.java` | `EN_BUYUK_FOTOGRAF_BOYUTU` (2 MB) ve `IZINLI_FOTOGRAF_TURLERI` | ✅ |
+| | `servis/FotografKontrolu.java`, `servis/KopyaServisi.java` | `EN_BUYUK_FOTOGRAF_BOYUTU` (2 MB) ve `IZINLI_FOTOGRAF_TURLERI`; `EN_COK_FOTOGRAF` (5) | ✅ |
 | **record (değişmez nesne)** | `dto/KayitIstek.java`, `dto/KullaniciCevap.java` (bütün DTO'lar) | Alanlar, constructor ve okuma metotları otomatik; nesne oluştuktan sonra değişmez | ✅ |
 | **Erişim belirleyiciler** | `model/TemelPaylasim.java` | `protected` constructor (sadece alt sınıflar), `private` alanlar, `public` getter'lar | ✅ |
 | | `model/Takas.java` | `private durumOlmali()`: sınıf içi yardımcı metot | ✅ |
@@ -67,10 +68,11 @@
 | | `dto/GonderiCevap.java`, `dto/ToplulukCevap.java` | Gönderinin içinde `List<YorumCevap>` ve (varsa) `KitapCevap`; topluluğun içinde `List<UyeCevap>` | ✅ |
 | | `dto/AyinKitabiDurumCevap.java` | İçinde öndeki kitap (`AyinKitabiCevap`) ve `List<AyinKitabiCevap>` sıralama; her birinin içinde `KitapCevap` | ✅ |
 | **Koleksiyonlar** | `model/Topluluk.java` | `Set<Kullanici> uyeler` (aynı kişi iki kez eklenemez) | ✅ |
+| | `model/Kopya.java` | `List<String> fotograflar`: sıra önemli olduğu için Set değil List; `getFotograflar()` listenin kopyasını döner | ✅ |
 | | `servis/KopyaServisi.java` | `List<KopyaCevap>` listeler; `durumlariListele()` bir `Map` (`LinkedHashMap`, sırayı korur) döner | ✅ |
 | | `servis/KitapServisi.java` | Spring bütün kaynakları `List<KitapBilgiServisi>` olarak verir (`@Order` sırasıyla) | ✅ |
 | | `servis/RafServisi.java` → `rafOzeti()` | `EnumMap<RafDurumu, Integer>`: anahtarı enum olan Map, her listede kaç kitap var | ✅ |
-| | `servis/KopyaServisi.java` | `Set.of("image/jpeg", ...)`: izinli fotoğraf türleri, `contains()` ile kontrol | ✅ |
+| | `servis/FotografKontrolu.java` | `Set.of("image/jpeg", ...)`: izinli fotoğraf türleri, `contains()` ile kontrol | ✅ |
 | | `servis/AyinKitabiServisi.java` → `gecmisAylar()` | `LinkedHashMap` + `putIfAbsent()`: sıralı sorgu sonucundan her ayın sadece ilk satırı (kazanan) alınır, sıra korunur | ✅ |
 | | `servis/GonderiServisi.java` → `gonderileriListele()` | `Map<Long, List<YorumCevap>>`: yorumlar tek sorguda alınıp gönderilere dağıtılır | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
@@ -81,6 +83,6 @@
 | | `servis/AyinKitabiServisi.java` | Oy vermeden geri alma → 400; aynı kitaba tekrar oy, geçmiş ayın oyunu değiştirme → 400 (kural `AyinKitabiOyu.kitabiDegistir()` içinde) | ✅ |
 | | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural). Kapalı ya da başkasına sözlü kopyayla teklif/kabul → 400 | ✅ |
 | | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
-| | `servis/KopyaServisi.java` → `fotografiKontrolEt()` | Boş dosya, yanlış tür, 2 MB üstü → 400. Başkasının kopyasına fotoğraf → 403 | ✅ |
+| | `servis/FotografKontrolu.java` → `kontrolEt()` | Boş dosya, yanlış tür, 2 MB üstü → 400. `KopyaServisi`: başkasının kopyasına fotoğraf → 403, 6. fotoğraf → 400 | ✅ |
 | | `servis/SupabaseDepolamaServisi.java` | **Hata çevirme:** `catch (RestClientException \| IOException)` (çoklu catch) dış servisin hatasını yakalar, projenin kendi `DepolamaHatasi`'na (503) çevirip yeniden fırlatır | ✅ |
 | | `servis/GoogleKitapBilgiServisi.java` | Bilerek yakalanan ikinci yer: Google cevap vermezse (zaman aşımı, 429) `catch (RestClientException)` ile boş döner, sıradaki kaynağa geçilir | ✅ |

@@ -1,12 +1,13 @@
 // Kitaplarım (/kitaplarim): giriş yapan kullanıcının kopyaları.
-// Her kitap için: takasa aç / takastan kaldır, durum ve açıklamayı düzenle, fotoğraf yükle.
+// Her kitap için: takasa aç / takastan kaldır, durum ve açıklamayı düzenle, fotoğraf ekle / sil.
 // Kopya silme yok (takas kaydı kopyaya bağlı), yerine "takastan kaldır" kullanılır.
 
 import SayfaBasligi from '../bilesenler/SayfaBasligi'
-import { Camera, Plus, Pencil } from 'lucide-react'
+import { Camera, Plus, Pencil, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import {
+  fotografSil,
   fotografYukle,
   kopyaDurumlariniGetir,
   kopyaGuncelle,
@@ -14,6 +15,7 @@ import {
   takasaAc,
   takastanKaldir,
 } from '../api/kopyaApi'
+import KitapKapagi from '../bilesenler/KitapKapagi'
 import KopyaKarti from '../bilesenler/KopyaKarti'
 import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
@@ -124,7 +126,12 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
     if (dosya) islemYap(() => fotografYukle(kopya.id, dosya))
   }
 
+  function silmeyeBasildi(adres) {
+    if (window.confirm('Fotoğraf silinsin mi?')) islemYap(() => fotografSil(kopya.id, adres))
+  }
+
   if (duzenleniyor) {
+    const fotograflar = kopya.fotograflar || []
     return (
       <div className="kucuk-form">
         <select aria-label="Kitabın durumu" value={durum} onChange={(e) => setDurum(e.target.value)}>
@@ -135,6 +142,26 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
           ))}
         </select>
         <textarea value={aciklama} onChange={(e) => setAciklama(e.target.value)} rows={2} placeholder="Açıklama" />
+        {fotograflar.length > 0 && (
+          <div>
+            <small className="soluk">Silmek istediğin fotoğrafa bas:</small>
+            <div className="galeri-kucukler">
+              {fotograflar.map((adres, i) => (
+                <button
+                  key={adres}
+                  type="button"
+                  className="galeri-dugme"
+                  aria-label={i + 1 + '. fotoğrafı sil'}
+                  disabled={bekleniyor}
+                  onClick={() => silmeyeBasildi(adres)}
+                >
+                  <KitapKapagi adres={adres} ad={kopya.kitap.ad} kucuk />
+                  <X size={14} className="sil-isareti" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="satir">
           <button type="button" className="dugme" disabled={bekleniyor} onClick={kaydet}>
             Kaydet
@@ -164,7 +191,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
       </button>
       {/* label içindeki gizli input: label'a tıklayınca dosya seçme penceresi açılır */}
       <label className="dugme ikincil">
-        <Camera size={17} /> Fotoğraf
+        <Camera size={17} /> Fotoğraf ekle
         <input type="file" accept="image/jpeg,image/png,image/webp" className="dosya" disabled={bekleniyor} onChange={fotografSecildi} />
       </label>
       {hata && <p className="hata">{hata}</p>}

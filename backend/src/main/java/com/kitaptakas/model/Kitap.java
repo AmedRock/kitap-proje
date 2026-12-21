@@ -10,7 +10,8 @@ import jakarta.persistence.Table;
  *
  * OOP:
  * - Kalıtım: TemelVarlik'tan türer.
- * - Kapsülleme: alanlar private, değişiklik bilgileriGuncelle() ve eksikleriTamamla() ile yapılır.
+ * - Kapsülleme: alanlar private, değişiklik bilgileriGuncelle(), eksikleriTamamla()
+ *   ve kapakEkle() ile yapılır.
  */
 @Entity
 @Table(name = "kitaplar")
@@ -61,6 +62,10 @@ public class Kitap extends TemelVarlik {
         if (this.tur == null) {
             this.tur = tur;
         }
+    }
+
+    public void kapakEkle(String kapakUrl) {
+        this.kapakUrl = kapakUrl;
     }
 
     public String getAd() {

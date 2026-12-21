@@ -8,9 +8,9 @@ import org.springframework.web.multipart.MultipartFile;
  *
  * OOP:
  * - Arayüz (interface): ne yapılacağı yazılır (yukle, sil), nasıl yapılacağı yazılmaz.
- * - Soyutlama + çok biçimlilik: KopyaServisi alanı "DepolamaServisi" tipinde tutar,
+ * - Soyutlama + çok biçimlilik: KopyaServisi ve KitapServisi alanı "DepolamaServisi" tipinde tutar,
  *   Supabase'i hiç bilmez. Çalışma anında Spring SupabaseDepolamaServisi nesnesini verir.
- *   Yarın Cloudinary'e geçmek istersek sadece yeni bir sınıf yazılır, KopyaServisi değişmez.
+ *   Yarın Cloudinary'e geçmek istersek sadece yeni bir sınıf yazılır, onlar değişmez.
  */
 public interface DepolamaServisi {
 
@@ -18,7 +18,7 @@ public interface DepolamaServisi {
      * Dosyayı yükler ve herkesin açabileceği adresini döner.
      *
      * @param dosya  kullanıcının gönderdiği dosya
-     * @param klasor depodaki klasör adı, örnek: "kopyalar"
+     * @param klasor depodaki klasör adı, örnek: "kopyalar", "kapaklar"
      * @return fotoğrafın internet adresi (veritabanına bu kaydedilir)
      */
     String yukle(MultipartFile dosya, String klasor);

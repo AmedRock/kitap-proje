@@ -1,5 +1,5 @@
 // Kitap sayfası (/kitap/:id). Üç bölüm:
-//   1. Kitap bilgisi + rafa ekleme
+//   1. Fotoğraf galerisi + kitap bilgisi + rafa ekleme
 //   2. Bu kitabın takasa açık kopyaları; başkasının kopyasına takas teklifi gönderilir
 //   3. Okuyanların puanları ve yorumları
 
@@ -14,7 +14,7 @@ import {
 import { kopyalarimiGetir } from '../api/kopyaApi'
 import { rafaEkle, rafDurumlariniGetir } from '../api/rafApi'
 import { takasTeklifEt } from '../api/takasApi'
-import KitapKapagi from '../bilesenler/KitapKapagi'
+import FotografGalerisi from '../bilesenler/FotografGalerisi'
 import KopyaKarti from '../bilesenler/KopyaKarti'
 import { useOturum } from '../bilesenler/OturumBaglami'
 
@@ -47,11 +47,13 @@ function KitapDetay({ id }) {
   if (!kitap) return <main className="sayfa"><p className="soluk">Yükleniyor...</p></main>
 
   const baskalarininKopyalari = kopyalar.filter((k) => k.sahipId !== kullanici.id)
+  // Önce kapak, sonra takasa açık kopyaların fotoğrafları
+  const fotograflar = [kitap.kapakUrl, ...kopyalar.flatMap((k) => k.fotograflar || [])].filter(Boolean)
 
   return (
     <main className="sayfa">
       <div className="kitap-ust">
-        <KitapKapagi adres={kitap.kapakUrl} ad={kitap.ad} buyuk />
+        <FotografGalerisi fotograflar={fotograflar} ad={kitap.ad} buyuk />
         <div>
           <h1>{kitap.ad}</h1>
           <p>{kitap.yazar}</p>

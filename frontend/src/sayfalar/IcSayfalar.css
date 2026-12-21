@@ -80,6 +80,30 @@
 .kapak-link, .eser .kapak { transition: transform .2s ease; }
 .kapak-link:hover, .eser:hover .kapak { transform: translateY(-4px); }
 
+/* Fotoğraf galerisi: üstte büyük fotoğraf, altında küçükler */
+.galeri { display: grid; gap: 12px; width: 114px; max-width: 100%; flex-shrink: 0; }
+.buyuk-galeri { width: 186px; }
+.galeri .kapak { width: 100%; }
+/* Kitap sayfasında yatay fotoğraf da kırpılmadan görünür */
+.buyuk-galeri > img.kapak { object-fit: contain; background: white; }
+.galeri-kucukler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.buyuk-galeri .galeri-kucukler { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kucuk-form .galeri-kucukler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.galeri-kucukler .kapak.kucuk { width: 100%; box-shadow: none; }
+.galeri-dugme, .form .galeri-dugme {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  padding: 2px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 7px;
+}
+.kucuk-form .galeri-dugme { width: 48px; }
+.galeri-dugme:hover, .form .galeri-dugme:hover { background: none; border-color: #8ba8e3; }
+.galeri-dugme[aria-pressed='true'], .form .galeri-dugme[aria-pressed='true'] { border-color: var(--mavi); }
+.sil-isareti { position: absolute; top: -4px; right: -4px; padding: 1px; border-radius: 50%; background: #b3261e; color: white; }
+
 /* Keşfet, kitaplarım ve kitap detayı */
 .kart-liste, .kitap-izgarasi { display: grid; gap: 22px; align-items: start; }
 .genis .kart-liste { align-items: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -238,7 +262,9 @@
   .kart { padding: 18px; gap: 16px; }
   .kapak { width: 86px; font-size: 12px; }
   .cilt:not(.buyuk) span { width: 76%; letter-spacing: -.025em; }
-  .kapak.buyuk { width: 130px; font-size: 18px; }
+  .kapak.buyuk { font-size: 18px; }
+  .galeri { width: 86px; }
+  .buyuk-galeri { width: 180px; }
   .kitap-izgarasi { gap: 24px 18px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
   .eser .kapak { font-size: 17px; }
   .kart-baslik, .one-cikan .kart-baslik { font-size: 22px; }

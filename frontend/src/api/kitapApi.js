@@ -1,7 +1,8 @@
 // Kitap (eser) istekleri. Backend tarafı: KitapController.java
 // Kitap = eserin kendisi (ad, yazar, ISBN). Kullanıcının elindeki fiziksel kitap "kopya"dır (kopyaApi.js).
 
-import { getIstegi, postIstegi, sorguMetni } from './istemci'
+import { dosyaGonder, getIstegi, postIstegi, sorguMetni } from './istemci'
+import { fotografHatasi } from './kopyaApi'
 
 // Sistemdeki kitaplarda arama. arama ve tur boş olabilir.
 export function kitaplariAra(arama, tur) {
@@ -20,6 +21,15 @@ export function kitapGetir(id) {
 // ISBN ile bul. Cevaptaki id null ise kitap henüz sistemde yok, sadece bilgisi dış kaynaktan geldi.
 export function isbnIleBul(isbn) {
   return getIstegi('/api/kitaplar/isbn/' + encodeURIComponent(isbn))
+}
+
+// Kapağı olmayan kitaba kapak fotoğrafı yükler. Kapak zaten varsa backend 400 döner.
+export async function kapakYukle(kitapId, dosya) {
+  const sorun = fotografHatasi(dosya)
+  if (sorun) {
+    throw new Error(sorun)
+  }
+  return dosyaGonder('/api/kitaplar/' + kitapId + '/kapak', 'dosya', dosya)
 }
 
 // { ad, yazar, isbn, kapakUrl, tur } → kaydedilen kitap (id dolu)

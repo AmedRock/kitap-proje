@@ -1,12 +1,20 @@
 package com.kitaptakas.model;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.BatchSize;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Bir kullanıcının elindeki fiziksel kitap (ilan).
@@ -16,8 +24,9 @@ import jakarta.persistence.Table;
  * OOP:
  * - Kalıtım: TemelVarlik'tan türer.
  * - Kompozisyon / ilişki: bir Kitap'a ve bir Kullanici'ya (sahip) bağlıdır.
- * - Kapsülleme: sahip ve takas durumu setter ile değil,
- *   sahipDegistir(), takasaAc(), takastanKaldir() metotlarıyla değişir.
+ * - Koleksiyon: kopyanın fotoğrafları List<String> içinde, eklenme sırasıyla tutulur.
+ * - Kapsülleme: sahip, takas durumu ve fotoğraflar setter ile değil,
+ *   sahipDegistir(), takasaAc(), fotografEkle(), fotografSil() gibi metotlarla değişir.
  */
 @Entity
 @Table(name = "kopyalar")
@@ -35,8 +44,21 @@ public class Kopya extends TemelVarlik {
     @Column(nullable = false, length = 20)
     private KopyaDurumu durum;
 
+    /** Eskiden tek fotoğraf vardı. O kayıtların fotoğrafı burada durur, yeniler fotograflar listesine eklenir. */
     @Column(length = 500)
     private String fotografUrl;
+
+    /**
+     * Fotoğrafların internet adresleri. Ayrı sınıf gerekmez, "kopya_fotograflari" tablosu otomatik oluşur.
+     * OrderColumn: sıra da kaydedilir, fotoğraflar hep eklendiği sırayla gelir.
+     * BatchSize: 50 kopyanın fotoğrafları tek sorguda gelir, her kopya için ayrı sorgu atılmaz.
+     */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "kopya_fotograflari", joinColumns = @JoinColumn(name = "kopya_id"))
+    @OrderColumn(name = "sira")
+    @Column(name = "fotograf_url", nullable = false, length = 500)
+    @BatchSize(size = 50)
+    private List<String> fotograflar = new ArrayList<>();
 
     @Column(length = 500)
     private String aciklama;
@@ -74,8 +96,16 @@ public class Kopya extends TemelVarlik {
         this.takasaAcik = false;
     }
 
-    public void fotografEkle(String fotografUrl) {
-        this.fotografUrl = fotografUrl;
+    public void fotografEkle(String fotografAdresi) {
+        fotograflar.add(fotografAdresi);
+    }
+
+    public void fotografSil(String fotografAdresi) {
+        if (fotografAdresi.equals(fotografUrl)) {
+            fotografUrl = null;
+        } else {
+            fotograflar.remove(fotografAdresi);
+        }
     }
 
     public void bilgileriGuncelle(KopyaDurumu durum, String aciklama) {
@@ -95,8 +125,14 @@ public class Kopya extends TemelVarlik {
         return durum;
     }
 
-    public String getFotografUrl() {
-        return fotografUrl;
+    /** Kopyanın bütün fotoğrafları (varsa eski tek fotoğraf başta). Dönen liste kopyadır, değişse de kayıt etkilenmez. */
+    public List<String> getFotograflar() {
+        List<String> hepsi = new ArrayList<>();
+        if (fotografUrl != null) {
+            hepsi.add(fotografUrl);
+        }
+        hepsi.addAll(fotograflar);
+        return hepsi;
     }
 
     public String getAciklama() {

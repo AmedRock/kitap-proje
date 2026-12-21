@@ -20,11 +20,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Kopya (kullanıcının elindeki fiziksel kitap) işlemleri:
- * ekleme, arama/filtre, güncelleme, fotoğraf yükleme, takasa açma / takastan kaldırma.
+ * ekleme, arama/filtre, güncelleme, fotoğraf yükleme/silme, takasa açma / takastan kaldırma.
  *
  * Kural: bir kopyayı sadece sahibi değiştirebilir. Başkası denerse 403.
  *
@@ -34,16 +33,13 @@ import java.util.Set;
  *   GlobalHataYakalayici yakalar. Burada try-catch yok.
  * - Çok biçimlilik: depolamaServisi alanının tipi arayüzdür (DepolamaServisi).
  *   Bu sınıf fotoğrafın Supabase'e gittiğini bilmez; çalışan kod SupabaseDepolamaServisi'nin kodudur.
- * - final / sabit: izin verilen fotoğraf türleri ve en büyük boyut static final.
+ * - final / sabit: bir kopyanın en çok kaç fotoğrafı olabileceği static final.
  */
 @Service
 public class KopyaServisi {
 
-    /** Fotoğraf en fazla 2 MB olabilir. */
-    public static final long EN_BUYUK_FOTOGRAF_BOYUTU = 2 * 1024 * 1024;
-
-    /** Sadece bu türlerdeki dosyalar kabul edilir. Set: aynı değer iki kez olamaz, "içinde var mı" hızlıdır. */
-    private static final Set<String> IZINLI_FOTOGRAF_TURLERI = Set.of("image/jpeg", "image/png", "image/webp");
+    /** Bir kopyanın en fazla bu kadar fotoğrafı olabilir (kitabın kapağı sayılmaz). */
+    public static final int EN_COK_FOTOGRAF = 5;
 
     private final KopyaRepository kopyaRepository;
     private final TakasRepository takasRepository;
@@ -111,20 +107,34 @@ public class KopyaServisi {
     }
 
     /**
-     * Kopyaya fotoğraf yükler (sadece sahibi). Önceden fotoğraf varsa yenisi yüklenince eskisi silinir.
-     * Sıra önemli: önce yeni fotoğraf yüklenir ve kaydedilir, sonra eskisi silinir.
-     * Yükleme başarısız olursa eski fotoğraf yerinde kalır.
+     * Kopyaya bir fotoğraf ekler (sadece sahibi). Birden çok fotoğraf için ön yüz bu adrese
+     * her fotoğrafta bir istek atar.
      */
     public KopyaCevap fotografYukle(Long kullaniciId, Long kopyaId, MultipartFile dosya) {
         Kopya kopya = sahibiOldugunKopyayiBul(kullaniciId, kopyaId);
-        fotografiKontrolEt(dosya);
+        FotografKontrolu.kontrolEt(dosya);
+        if (kopya.getFotograflar().size() >= EN_COK_FOTOGRAF) {
+            throw new GecersizIslemHatasi("Bir kitaba en fazla " + EN_COK_FOTOGRAF + " fotoğraf eklenebilir");
+        }
 
-        String eskiAdres = kopya.getFotografUrl();
-        String yeniAdres = depolamaServisi.yukle(dosya, "kopyalar");
-        kopya.fotografEkle(yeniAdres);
+        kopya.fotografEkle(depolamaServisi.yukle(dosya, "kopyalar"));
         kopyaRepository.save(kopya);
+        return KopyaCevap.kopyadan(kopya);
+    }
 
-        depolamaServisi.sil(eskiAdres);
+    /**
+     * Kopyanın bir fotoğrafını siler (sadece sahibi).
+     * Adres bu kopyanın listesinde yoksa 404: başkasının fotoğrafı bu yolla silinemez.
+     */
+    public KopyaCevap fotografSil(Long kullaniciId, Long kopyaId, String fotografAdresi) {
+        Kopya kopya = sahibiOldugunKopyayiBul(kullaniciId, kopyaId);
+        if (!kopya.getFotograflar().contains(fotografAdresi)) {
+            throw new KayitBulunamadiHatasi("Fotoğraf bulunamadı");
+        }
+
+        kopya.fotografSil(fotografAdresi);
+        kopyaRepository.save(kopya);
+        depolamaServisi.sil(fotografAdresi); // önce kayıt, sonra dosya: kayıt hata verirse dosya yerinde kalır
         return KopyaCevap.kopyadan(kopya);
     }
 
@@ -175,19 +185,6 @@ public class KopyaServisi {
             throw new YetkisizIslemHatasi("Bu kitap size ait değil");
         }
         return kopya;
-    }
-
-    /** Dosya boş mu, türü izinli mi, 2 MB'tan büyük mü? Kural bozulursa 400. */
-    private void fotografiKontrolEt(MultipartFile dosya) {
-        if (dosya == null || dosya.isEmpty()) {
-            throw new GecersizIslemHatasi("Fotoğraf seçilmedi");
-        }
-        if (!IZINLI_FOTOGRAF_TURLERI.contains(dosya.getContentType())) {
-            throw new GecersizIslemHatasi("Sadece JPG, PNG veya WEBP fotoğraf yüklenebilir");
-        }
-        if (dosya.getSize() > EN_BUYUK_FOTOGRAF_BOYUTU) {
-            throw new GecersizIslemHatasi("Fotoğraf en fazla 2 MB olabilir");
-        }
     }
 
     /** Filtre değeri boşsa "" döner (filtre uygulanmaz), değilse baştaki/sondaki boşlukları siler. */

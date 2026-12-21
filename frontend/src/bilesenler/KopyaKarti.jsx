@@ -4,17 +4,15 @@
 
 import { MapPin, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
-import KitapKapagi from './KitapKapagi'
+import FotografGalerisi from './FotografGalerisi'
+import { kopyaFotograflari } from './kopyaFotograflari'
 
 function KopyaKarti({ kopya, children }) {
   const kitap = kopya.kitap
 
   return (
     <div className="kart kopya">
-      {/* Kopyanın kendi fotoğrafı yoksa kitabın kapağı gösterilir */}
-      <Link to={'/kitap/' + kitap.id} className="kapak-link" aria-label={kitap.ad}>
-        <KitapKapagi adres={kopya.fotografUrl || kitap.kapakUrl} ad={kitap.ad} />
-      </Link>
+      <FotografGalerisi fotograflar={kopyaFotograflari(kopya)} ad={kitap.ad} adres={'/kitap/' + kitap.id} />
 
       <div className="kart-icerik">
         <Link to={'/kitap/' + kitap.id} className="kart-baslik">

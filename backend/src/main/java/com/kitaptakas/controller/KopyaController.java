@@ -7,6 +7,7 @@ import com.kitaptakas.dto.KopyaGuncelleIstek;
 import com.kitaptakas.servis.KopyaServisi;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,8 +32,9 @@ import java.util.Map;
  *   GET  /api/kitaplar/{kitapId}/kopyalar    Bir kitabın takasa açık kopyaları
  *   POST /api/kopyalar                       Kopya ekle { kitapId, durum, aciklama }
  *   PUT  /api/kopyalar/{id}                  Durum ve açıklamayı güncelle (sadece sahibi)
- *   POST /api/kopyalar/{id}/fotograf         Fotoğraf yükle (sadece sahibi). multipart/form-data, alan adı "dosya".
- *                                            JPG/PNG/WEBP, en fazla 2 MB. Eski fotoğraf varsa silinir.
+ *   POST /api/kopyalar/{id}/fotograf         Bir fotoğraf ekle (sadece sahibi). multipart/form-data, alan adı "dosya".
+ *                                            JPG/PNG/WEBP, en fazla 2 MB. Bir kopyada en çok 5 fotoğraf olur.
+ *   DELETE /api/kopyalar/{id}/fotograf       Bir fotoğrafı sil (sadece sahibi): ?adres=https://...
  *   PUT  /api/kopyalar/{id}/takasa-ac        Takasa aç (sadece sahibi)
  *   PUT  /api/kopyalar/{id}/takastan-kaldir  Takastan kaldır (sadece sahibi)
  *
@@ -92,6 +94,13 @@ public class KopyaController {
                                               @PathVariable Long id,
                                               @RequestPart("dosya") MultipartFile dosya) {
         return ApiCevap.basari("Fotoğraf yüklendi", kopyaServisi.fotografYukle(kullaniciId, id, dosya));
+    }
+
+    @DeleteMapping("/api/kopyalar/{id}/fotograf")
+    public ApiCevap<KopyaCevap> fotografSil(@AuthenticationPrincipal Long kullaniciId,
+                                            @PathVariable Long id,
+                                            @RequestParam(required = false) String adres) {
+        return ApiCevap.basari("Fotoğraf silindi", kopyaServisi.fotografSil(kullaniciId, id, adres));
     }
 
     @PutMapping("/api/kopyalar/{id}/takasa-ac")

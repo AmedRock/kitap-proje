@@ -5,6 +5,7 @@ import com.kitaptakas.model.KopyaDurumu;
 import com.kitaptakas.model.Kullanici;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Kopya (ilan) bilgisinin dışarıya giden hali.
@@ -22,7 +23,7 @@ public record KopyaCevap(
         String sahipSehir,
         KopyaDurumu durum,
         String durumAciklama,
-        String fotografUrl,
+        List<String> fotograflar,
         String aciklama,
         boolean takasaAcik,
         LocalDateTime eklenmeTarihi
@@ -38,7 +39,7 @@ public record KopyaCevap(
                 sahip.getSehir(),
                 kopya.getDurum(),
                 kopya.getDurum().getAciklama(),
-                kopya.getFotografUrl(),
+                kopya.getFotograflar(),
                 kopya.getAciklama(),
                 kopya.isTakasaAcik(),
                 kopya.getOlusturmaTarihi()

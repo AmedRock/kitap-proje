@@ -27,7 +27,7 @@ erDiagram
 |---|---|---|---|
 | `Kullanici` | kullanicilar | adSoyad, kullaniciAdi, eposta, sifreHash, sehir, sifreDegismeZamani | kullaniciAdi ve eposta tekil · şifre değişince eski token'lar geçersiz |
 | `Kitap` | kitaplar | ad, yazar, isbn, kapakUrl, tur | isbn tekil, 13 haneli saklanır, boş olabilir (boşsa `""` değil `null` kaydedin) |
-| `Kopya` | kopyalar | kitap, sahip, durum (`KopyaDurumu`), fotografUrl, aciklama, takasaAcik | |
+| `Kopya` | kopyalar + kopya_fotograflari | kitap, sahip, durum (`KopyaDurumu`), fotograflar, aciklama, takasaAcik | en çok 5 fotoğraf, eklenme sırasıyla · `fotografUrl` eski tek fotoğraf alanı, eski kayıtlar için duruyor |
 | `Takas` | takaslar | teklifEden, teklifAlan, istenenKopya, teklifEdilenKopya, durum (`TakasDurumu`), mesaj | teklifAlan = istenen kopyanın sahibi |
 | `RafKaydi` | raf_kayitlari | kullanici, kitap, rafDurumu (`RafDurumu`), puan, yorum | (kullanici, kitap) tekil · puan 1–5, sadece `OKUDUM` |
 | `Topluluk` | topluluklar + topluluk_uyeleri | ad, aciklama, kurucu, uyeler | kurucu otomatik üye, ayrılamaz |
