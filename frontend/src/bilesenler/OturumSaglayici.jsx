@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import { profilimiGetir } from '../api/kullaniciApi'
 import {
+  KULLANICI_ANAHTARI,
   kayitliKullaniciyiGetir,
   kullaniciyiGuncelle,
   oturumuKaydet,
@@ -29,6 +30,19 @@ function OturumSaglayici({ children }) {
       .catch(() => {}) // 401 ise istemci.js zaten çıkış yaptırır
   }, [])
 
+  // "storage" olayı, başka sekme localStorage'ı değiştirince çalışır.
+  // Orada çıkış yapıldıysa ya da başka biri girdiyse bu sekme de giriş sayfasından yeniden başlar
+  // (oturum açıksa giriş sayfası ana sayfaya yönlendirir).
+  useEffect(() => {
+    function baskaSekmedeDegisti(olay) {
+      if (olay.key !== null && olay.key !== KULLANICI_ANAHTARI) return
+      const yeni = kayitliKullaniciyiGetir()
+      if (yeni?.id !== kullanici?.id) window.location.href = '/giris'
+    }
+    window.addEventListener('storage', baskaSekmedeDegisti)
+    return () => window.removeEventListener('storage', baskaSekmedeDegisti)
+  }, [kullanici])
+
   // Kayıt ve giriş cevabı aynı: { token, kullanici }
   function oturumAc(girisCevabi) {
     oturumuKaydet(girisCevabi.token, girisCevabi.kullanici)
@@ -40,9 +54,10 @@ function OturumSaglayici({ children }) {
     setKullanici(yeniKullanici)
   }
 
+  // Giriş sayfası baştan yüklenir: önceki kullanıcının verisi ve son baktığı sayfa hafızada kalmaz
   function cikisYap() {
     oturumuSil()
-    setKullanici(null)
+    window.location.href = '/giris'
   }
 
   const deger = {

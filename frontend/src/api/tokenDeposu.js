@@ -2,15 +2,22 @@
 // localStorage tarayıcıda kalıcıdır: sayfa yenilense de kullanıcı çıkış yapmış olmaz.
 
 const TOKEN_ANAHTARI = 'kitapTakasToken'
-const KULLANICI_ANAHTARI = 'kitapTakasKullanici'
+export const KULLANICI_ANAHTARI = 'kitapTakasKullanici'
 
 export function tokeniGetir() {
   return localStorage.getItem(TOKEN_ANAHTARI)
 }
 
+// Kayıtlı bilgi bozuksa (JSON okunamıyorsa) oturum silinir, kullanıcı yeniden giriş yapar.
 export function kayitliKullaniciyiGetir() {
-  const metin = localStorage.getItem(KULLANICI_ANAHTARI)
-  return metin ? JSON.parse(metin) : null
+  try {
+    const kullanici = JSON.parse(localStorage.getItem(KULLANICI_ANAHTARI))
+    if (kullanici?.id && kullanici.kullaniciAdi) return kullanici
+  } catch {
+    // aşağıda silinir
+  }
+  oturumuSil()
+  return null
 }
 
 export function oturumuKaydet(token, kullanici) {

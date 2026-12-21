@@ -21,6 +21,7 @@ export function profilimiGuncelle(bilgiler) {
   return putIstegi('/api/kullanicilar/ben', bilgiler)
 }
 
+// → { token, kullanici }. Eski token geçersiz olduğu için yenisi kaydedilmeli.
 export function sifremiDegistir(mevcutSifre, yeniSifre) {
   return putIstegi('/api/kullanicilar/ben/sifre', { mevcutSifre, yeniSifre })
 }

@@ -20,8 +20,17 @@ public interface KitapRepository extends JpaRepository<Kitap, Long> {
 
     Optional<Kitap> findByIsbn(String isbn);
 
-    /** ISBN'i olmayan kitap eklenirken aynı ad ve yazarla kayıt var mı diye bakılır. */
-    Optional<Kitap> findFirstByAdIgnoreCaseAndYazarIgnoreCase(String ad, String yazar);
+    /**
+     * Kitap eklenirken aynı ad ve yazarla kayıt var mı diye bakılır.
+     * ad ve yazar AramaMetni.sadelestir() ile sadeleştirilmiş gelir.
+     */
+    @Query("""
+            SELECT k FROM Kitap k
+            WHERE LOWER(TRANSLATE(k.ad, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU')) = :ad
+              AND LOWER(TRANSLATE(k.yazar, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU')) = :yazar
+            ORDER BY k.id ASC
+            """)
+    List<Kitap> ayniAdVeYazar(@Param("ad") String ad, @Param("yazar") String yazar);
 
     /**
      * Kitap arama: adında veya yazarında "arama" geçenler, istenirse sadece bir türden.

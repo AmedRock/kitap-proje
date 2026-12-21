@@ -13,33 +13,41 @@ import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
 function TopluluklarSayfasi() {
   const [sekme, setSekme] = useState('hepsi') // 'hepsi' ya da 'benim'
-  const [arama, setArama] = useState('')
+  const [arama, setArama] = useState('') // kutuda yazan
+  const [aranan, setAranan] = useState('') // "Ara"ya basılınca uygulanan
   const [topluluklar, setTopluluklar] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState(null)
   const [formAcik, setFormAcik] = useState(false)
 
-  // Sekme değişince liste yeniden yüklenir
+  // Sekme ya da aranan metin değişince liste yeniden yüklenir.
+  // gecerli: bu arada başka istek başladıysa eskisinin geç gelen cevabı gösterilmez
   useEffect(() => {
-    listeyiYukle(sekme, '')
-  }, [sekme])
+    let gecerli = true
+    const istek = sekme === 'benim' ? topluluklarimiGetir() : topluluklariGetir(aranan)
+    istek
+      .then((liste) => { if (gecerli) setTopluluklar(liste) })
+      .catch((err) => { if (gecerli) setHata(err.message) })
+      .finally(() => { if (gecerli) setYukleniyor(false) })
+    return () => { gecerli = false }
+  }, [sekme, aranan])
 
-  async function listeyiYukle(hangiSekme, aranan) {
+  // Sekme değişince arama da temizlenir, kutu ile liste birbirini tutar
+  function sekmeSec(yeniSekme) {
+    if (yeniSekme === sekme) return
+    setSekme(yeniSekme)
+    setArama('')
+    setAranan('')
     setYukleniyor(true)
     setHata(null)
-    try {
-      const liste = hangiSekme === 'benim' ? await topluluklarimiGetir() : await topluluklariGetir(aranan)
-      setTopluluklar(liste)
-    } catch (err) {
-      setHata(err.message)
-    } finally {
-      setYukleniyor(false)
-    }
   }
 
   function aramaYap(e) {
     e.preventDefault()
-    listeyiYukle('hepsi', arama)
+    if (arama === aranan) return // aynı arama zaten ekranda
+    setAranan(arama)
+    setYukleniyor(true)
+    setHata(null)
   }
 
   return (
@@ -54,10 +62,10 @@ function TopluluklarSayfasi() {
       {formAcik && <ToplulukKurFormu />}
 
       <div className="sekmeler">
-        <button type="button" aria-pressed={sekme === 'hepsi'} className={sekme === 'hepsi' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('hepsi')}>
+        <button type="button" aria-pressed={sekme === 'hepsi'} className={sekme === 'hepsi' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('hepsi')}>
           Bütün topluluklar
         </button>
-        <button type="button" aria-pressed={sekme === 'benim'} className={sekme === 'benim' ? 'sekme secili' : 'sekme'} onClick={() => setSekme('benim')}>
+        <button type="button" aria-pressed={sekme === 'benim'} className={sekme === 'benim' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('benim')}>
           Üye olduklarım
         </button>
       </div>

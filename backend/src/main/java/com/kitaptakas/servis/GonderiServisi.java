@@ -18,7 +18,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Topluluk içindeki gönderiler ve yorumlar.
@@ -54,12 +56,26 @@ public class GonderiServisi {
         this.kitapServisi = kitapServisi;
     }
 
-    /** Topluluğun gönderileri (en yeni başta), her birinin yorumlarıyla. */
+    /**
+     * Topluluğun gönderileri (en yeni başta), her birinin yorumlarıyla.
+     * Yorumlar gönderi gönderi değil, hepsi tek sorguyla alınır ve Map ile gönderilere dağıtılır.
+     * @Transactional: bütün sorgular aynı veritabanı oturumunda çalışır, okunan kayıt yeniden okunmaz.
+     */
+    @Transactional(readOnly = true)
     public List<GonderiCevap> gonderileriListele(Long toplulukId) {
         Topluluk topluluk = toplulukServisi.toplulukBul(toplulukId);
+        List<Gonderi> gonderiler = gonderiRepository.findByToplulukOrderByIdDesc(topluluk);
+
+        // gönderi id -> o gönderinin yorumları
+        Map<Long, List<YorumCevap>> yorumlar = new HashMap<>();
+        for (Yorum yorum : yorumRepository.findByGonderiToplulukOrderByIdAsc(topluluk)) {
+            yorumlar.computeIfAbsent(yorum.getGonderi().getId(), id -> new ArrayList<>())
+                    .add(YorumCevap.yorumdan(yorum));
+        }
+
         List<GonderiCevap> cevaplar = new ArrayList<>();
-        for (Gonderi gonderi : gonderiRepository.findByToplulukOrderByIdDesc(topluluk)) {
-            cevaplar.add(gonderiyiCevabaCevir(gonderi));
+        for (Gonderi gonderi : gonderiler) {
+            cevaplar.add(GonderiCevap.gonderiden(gonderi, yorumlar.getOrDefault(gonderi.getId(), List.of())));
         }
         return cevaplar;
     }
@@ -77,7 +93,7 @@ public class GonderiServisi {
 
         Gonderi gonderi = new Gonderi(yazar, topluluk, kitap, istek.icerik().trim());
         gonderiRepository.save(gonderi);
-        return gonderiyiCevabaCevir(gonderi);
+        return GonderiCevap.gonderiden(gonderi, List.of()); // yeni gönderinin yorumu yok
     }
 
     /**
@@ -132,13 +148,5 @@ public class GonderiServisi {
     private Gonderi gonderiBul(Long gonderiId) {
         return gonderiRepository.findById(gonderiId)
                 .orElseThrow(() -> new KayitBulunamadiHatasi("Gönderi bulunamadı"));
-    }
-
-    private GonderiCevap gonderiyiCevabaCevir(Gonderi gonderi) {
-        List<YorumCevap> yorumlar = new ArrayList<>();
-        for (Yorum yorum : yorumRepository.findByGonderiOrderByIdAsc(gonderi)) {
-            yorumlar.add(YorumCevap.yorumdan(yorum));
-        }
-        return GonderiCevap.gonderiden(gonderi, yorumlar);
     }
 }

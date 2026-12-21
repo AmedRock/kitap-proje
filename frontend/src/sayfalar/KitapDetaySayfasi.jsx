@@ -18,8 +18,13 @@ import KitapKapagi from '../bilesenler/KitapKapagi'
 import KopyaKarti from '../bilesenler/KopyaKarti'
 import { useOturum } from '../bilesenler/OturumBaglami'
 
+// key={id}: adresteki id değişince React sayfayı sıfırdan kurar, önceki kitabın verisi ya da hatası kalmaz.
 function KitapDetaySayfasi() {
   const { id } = useParams() // adresteki :id
+  return <KitapDetay key={id} id={id} />
+}
+
+function KitapDetay({ id }) {
   const { kullanici } = useOturum()
 
   const [kitap, setKitap] = useState(null)

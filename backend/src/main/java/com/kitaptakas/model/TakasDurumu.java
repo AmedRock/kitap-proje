@@ -10,7 +10,7 @@ package com.kitaptakas.model;
  *
  * OOP:
  * - Enum: takasın durumu sadece bu 5 değerden biri olabilir.
- * - Enum'a metot yazılabilir: sonlandiMi().
+ * - Enum'a metot yazılabilir: sonlandiMi(), iletisimAcikMi().
  */
 public enum TakasDurumu {
 
@@ -23,5 +23,10 @@ public enum TakasDurumu {
     /** Takas bitti mi? Bitmiş takasın durumu bir daha değişmez. */
     public boolean sonlandiMi() {
         return this == RED || this == IPTAL || this == TAMAMLANDI;
+    }
+
+    /** Taraflar birbirinin e-postasını görebilir mi? Sadece teklif kabul edildikten sonra. */
+    public boolean iletisimAcikMi() {
+        return this == KABUL || this == TAMAMLANDI;
     }
 }

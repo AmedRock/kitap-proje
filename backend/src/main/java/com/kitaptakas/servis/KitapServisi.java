@@ -10,8 +10,10 @@ import com.kitaptakas.repository.KitapRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -69,25 +71,32 @@ public class KitapServisi {
 
     /**
      * Kitabı kaydeder. Aynı kitap zaten varsa yenisini açmaz, var olanı döner:
-     * - ISBN girildiyse ISBN'e göre bakılır,
-     * - ISBN yoksa ad + yazara göre bakılır (büyük/küçük harf fark etmez).
+     * 1) ISBN girildiyse aynı ISBN'li kitap aranır.
+     * 2) Sonra aynı ad + yazar aranır. İkisinden birinin ISBN'i boşsa aynı eser sayılır ve
+     *    kayıttaki boş bilgiler tamamlanır. İkisinin de ISBN'i dolu ve farklıysa ayrı baskıdır, yeni kayıt açılır.
      */
     public KitapCevap kitapEkle(KitapEkleIstek istek) {
         String isbn = isbnTemizle(istek.isbn());
         String ad = istek.ad().trim();
         String yazar = istek.yazar().trim();
+        String kapakUrl = bosIseNull(istek.kapakUrl());
+        String tur = bosIseNull(istek.tur());
 
-        Optional<Kitap> mevcutKitap;
         if (isbn != null) {
-            mevcutKitap = kitapRepository.findByIsbn(isbn);
-        } else {
-            mevcutKitap = kitapRepository.findFirstByAdIgnoreCaseAndYazarIgnoreCase(ad, yazar);
+            Optional<Kitap> ayniIsbn = kitapRepository.findByIsbn(isbn);
+            if (ayniIsbn.isPresent()) {
+                return KitapCevap.kitaptan(ayniIsbn.get());
+            }
         }
-        if (mevcutKitap.isPresent()) {
-            return KitapCevap.kitaptan(mevcutKitap.get());
+        for (Kitap mevcut : kitapRepository.ayniAdVeYazar(AramaMetni.sadelestir(ad), AramaMetni.sadelestir(yazar))) {
+            if (isbn == null || mevcut.getIsbn() == null) {
+                mevcut.eksikleriTamamla(isbn, kapakUrl, tur);
+                kitapRepository.save(mevcut);
+                return KitapCevap.kitaptan(mevcut);
+            }
         }
 
-        Kitap kitap = new Kitap(ad, yazar, isbn, bosIseNull(istek.kapakUrl()), bosIseNull(istek.tur()));
+        Kitap kitap = new Kitap(ad, yazar, isbn, kapakUrl, tur);
         kitapRepository.save(kitap);
         return KitapCevap.kitaptan(kitap);
     }
@@ -125,7 +134,20 @@ public class KitapServisi {
     }
 
     /**
-     * Kullanıcının yazdığı ISBN'den tire ve boşlukları siler: "975-07 1938-x" -> "975071938X".
+     * Birden çok kitabı tek sorguyla getirir: id -> kitap.
+     * Listelerde her satır için ayrı kitapBul() çağırmak yavaş olduğu için kullanılır.
+     */
+    public Map<Long, Kitap> kitaplariBul(List<Long> kitapIdleri) {
+        Map<Long, Kitap> kitaplar = new HashMap<>();
+        for (Kitap kitap : kitapRepository.findAllById(kitapIdleri)) {
+            kitaplar.put(kitap.getId(), kitap);
+        }
+        return kitaplar;
+    }
+
+    /**
+     * Kullanıcının yazdığı ISBN'den tire ve boşlukları siler: "975-07 1938-x" -> "9789750719387".
+     * 10 haneli ISBN 13 haneliye çevrilir, böylece aynı kitap iki ayrı ISBN ile iki kez kaydedilmez.
      * Boşsa null döner (ISBN'siz kitap). Biçim yanlışsa 400 fırlatır.
      */
     private String isbnTemizle(String isbnMetni) {
@@ -136,7 +158,22 @@ public class KitapServisi {
         if (!isbn.matches(ISBN_KALIBI)) {
             throw new GecersizIslemHatasi("ISBN 10 veya 13 haneli olmalı");
         }
-        return isbn;
+        return isbn.length() == 10 ? onUcHaneyeCevir(isbn) : isbn;
+    }
+
+    /**
+     * ISBN-10 -> ISBN-13: başa 978 gelir, son hane (kontrol hanesi) yeniden hesaplanır.
+     * Kontrol hanesi: haneler sırayla 1 ve 3 ile çarpılıp toplanır, toplamı 10'un katına tamamlayan sayıdır.
+     */
+    private String onUcHaneyeCevir(String isbn10) {
+        String ilk12 = "978" + isbn10.substring(0, 9);
+        int toplam = 0;
+        for (int i = 0; i < ilk12.length(); i++) {
+            int hane = ilk12.charAt(i) - '0';
+            toplam += (i % 2 == 0) ? hane : hane * 3;
+        }
+        int kontrolHanesi = (10 - toplam % 10) % 10;
+        return ilk12 + kontrolHanesi;
     }
 
     /** Filtre değeri boşsa "" döner (filtre uygulanmaz). */

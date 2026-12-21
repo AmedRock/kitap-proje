@@ -63,6 +63,7 @@ function ProfilFormu() {
 }
 
 function SifreFormu() {
+  const { oturumAc } = useOturum()
   const [mevcutSifre, setMevcutSifre] = useState('')
   const [yeniSifre, setYeniSifre] = useState('')
   const [mesaj, setMesaj] = useState(null)
@@ -73,10 +74,11 @@ function SifreFormu() {
     setMesaj(null)
     setHata(null)
     try {
-      await sifremiDegistir(mevcutSifre, yeniSifre)
+      // Şifre değişince eski token'lar geçersiz olur (diğer cihazlar çıkış yapar), burada yenisi kaydedilir
+      oturumAc(await sifremiDegistir(mevcutSifre, yeniSifre))
       setMevcutSifre('')
       setYeniSifre('')
-      setMesaj('Şifre değiştirildi')
+      setMesaj('Şifre değiştirildi. Diğer cihazlardaki oturumların kapandı.')
     } catch (err) {
       setHata(err.message)
     }

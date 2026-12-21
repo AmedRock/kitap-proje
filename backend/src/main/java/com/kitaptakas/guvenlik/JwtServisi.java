@@ -1,14 +1,17 @@
 package com.kitaptakas.guvenlik;
 
 import com.kitaptakas.model.Kullanici;
+import com.kitaptakas.repository.KullaniciRepository;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Date;
 
 /**
@@ -16,7 +19,7 @@ import java.util.Date;
  *
  * Token, kullanıcının id'sini ve son kullanma tarihini taşıyan imzalı bir metindir.
  * İmza gizli anahtarla atılır; anahtarı bilmeyen biri token'ı değiştiremez.
- * Böylece sunucu her istekte veritabanına sormadan kullanıcıyı tanır.
+ * Şifre değişince eski token'lar geçersiz olsun diye her istekte kullanıcı da kontrol edilir.
  *
  * Gizli anahtar JWT_GIZLI_ANAHTAR ortam değişkeninden okunur (en az 32 karakter).
  */
@@ -27,11 +30,14 @@ public class JwtServisi {
 
     private final SecretKey anahtar;
     private final long gecerlilikSuresiMs;
+    private final KullaniciRepository kullaniciRepository;
 
     public JwtServisi(@Value("${uygulama.jwt.gizli-anahtar}") String gizliAnahtar,
-                      @Value("${uygulama.jwt.gecerlilik-saat}") long gecerlilikSaat) {
+                      @Value("${uygulama.jwt.gecerlilik-saat}") long gecerlilikSaat,
+                      KullaniciRepository kullaniciRepository) {
         this.anahtar = Keys.hmacShaKeyFor(gizliAnahtar.getBytes(StandardCharsets.UTF_8));
         this.gecerlilikSuresiMs = gecerlilikSaat * BIR_SAAT_MS;
+        this.kullaniciRepository = kullaniciRepository;
     }
 
     /** Giriş yapan kullanıcı için yeni token üretir. Token'ın "subject" alanında kullanıcı id'si durur. */
@@ -49,19 +55,24 @@ public class JwtServisi {
 
     /**
      * Token'ı kontrol eder ve içindeki kullanıcı id'sini döner.
-     * Token bozuksa, imzası tutmuyorsa veya süresi dolmuşsa null döner.
+     * Token bozuksa, imzası tutmuyorsa, süresi dolmuşsa ya da şifre değişmeden önce üretildiyse null döner.
      * (Burada try-catch var çünkü JwtFiltresi hata fırlatmamalı;
      *  geçersiz token "giriş yapılmamış" sayılır.)
      */
     public Long kullaniciIdOku(String token) {
         try {
-            String konu = Jwts.parser()
+            Claims icerik = Jwts.parser()
                     .verifyWith(anahtar)
                     .build()
                     .parseSignedClaims(token)
-                    .getPayload()
-                    .getSubject();
-            return Long.valueOf(konu);
+                    .getPayload();
+            Long kullaniciId = Long.valueOf(icerik.getSubject());
+            Instant tokenZamani = icerik.getIssuedAt().toInstant();
+
+            boolean gecerli = kullaniciRepository.findById(kullaniciId)
+                    .map(kullanici -> kullanici.tokenGecerliMi(tokenZamani))
+                    .orElse(false); // kullanıcı silinmiş
+            return gecerli ? kullaniciId : null;
         } catch (JwtException | IllegalArgumentException hata) {
             return null;
         }

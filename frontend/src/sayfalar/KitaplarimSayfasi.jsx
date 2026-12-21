@@ -5,7 +5,7 @@
 import SayfaBasligi from '../bilesenler/SayfaBasligi'
 import { Camera, Plus, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import {
   fotografYukle,
   kopyaDurumlariniGetir,
@@ -19,6 +19,8 @@ import YuklemeDurumu from '../bilesenler/YuklemeDurumu'
 
 function KitaplarimSayfasi() {
   const konum = useLocation()
+  const yonlendir = useNavigate()
+  const [uyari] = useState(konum.state?.uyari) // kitap ekleme sayfasından gelen fotoğraf uyarısı
   const [kopyalar, setKopyalar] = useState([])
   const [durumlar, setDurumlar] = useState({})
   const [yukleniyor, setYukleniyor] = useState(true)
@@ -34,6 +36,11 @@ function KitaplarimSayfasi() {
       .finally(() => setYukleniyor(false))
   }, [])
 
+  // Uyarı bir kez gösterilir: adresten silinir ki sayfa yenilenince yeniden çıkmasın
+  useEffect(() => {
+    if (uyari) yonlendir('/kitaplarim', { replace: true, state: null })
+  }, [uyari, yonlendir])
+
   // Bir kopya değişince (backend güncel halini döner) listedeki eski hali yenisiyle değiştirilir
   function kopyaDegisti(yeniKopya) {
     setKopyalar((eskiListe) => eskiListe.map((k) => (k.id === yeniKopya.id ? yeniKopya : k)))
@@ -48,7 +55,7 @@ function KitaplarimSayfasi() {
       </SayfaBasligi>
 
       {/* Kitap ekleme sayfasından fotoğraf hatasıyla gelindiyse */}
-      {konum.state?.uyari && <p className="hata">{konum.state.uyari}</p>}
+      {uyari && <p className="hata">{uyari}</p>}
 
       <YuklemeDurumu
         yukleniyor={yukleniyor}
@@ -93,6 +100,19 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
     }
   }
 
+  // Form her açılışta kopyanın kayıtlı bilgileriyle dolar; vazgeçilen değişiklikler kalmaz
+  function duzenlemeyiAc() {
+    setDurum(kopya.durum)
+    setAciklama(kopya.aciklama || '')
+    setHata(null)
+    setDuzenleniyor(true)
+  }
+
+  function vazgec() {
+    setHata(null)
+    setDuzenleniyor(false)
+  }
+
   async function kaydet() {
     const basarili = await islemYap(() => kopyaGuncelle(kopya.id, { durum, aciklama }))
     if (basarili) setDuzenleniyor(false)
@@ -119,7 +139,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
           <button type="button" className="dugme" disabled={bekleniyor} onClick={kaydet}>
             Kaydet
           </button>
-          <button type="button" className="dugme ikincil" onClick={() => setDuzenleniyor(false)}>
+          <button type="button" className="dugme ikincil" onClick={vazgec}>
             Vazgeç
           </button>
         </div>
@@ -139,7 +159,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
           Takasa aç
         </button>
       )}
-      <button type="button" className="dugme ikincil" onClick={() => setDuzenleniyor(true)}>
+      <button type="button" className="dugme ikincil" onClick={duzenlemeyiAc}>
         <Pencil size={16} /> Düzenle
       </button>
       {/* label içindeki gizli input: label'a tıklayınca dosya seçme penceresi açılır */}

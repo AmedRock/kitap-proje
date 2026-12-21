@@ -8,6 +8,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 
@@ -41,6 +42,12 @@ public class AyinKitabiOyu extends TemelVarlik {
     @Column(nullable = false, length = 7)
     private String donem;
 
+    /**
+     * Oyun şu anki kitaba verildiği an. Oy taşınınca yenilenir; eşitlikte önce oy alan kitap buna göre bulunur.
+     * Bu alan eklenmeden önceki oylarda boştur, sorgu onlar için olusturmaTarihi'ne bakar.
+     */
+    private LocalDateTime oyZamani;
+
     protected AyinKitabiOyu() {
     }
 
@@ -49,6 +56,7 @@ public class AyinKitabiOyu extends TemelVarlik {
         this.kullanici = kullanici;
         this.kitap = kitap;
         this.donem = buAyinDonemi();
+        this.oyZamani = LocalDateTime.now();
     }
 
     /** Türkiye saatine göre bu ayın dönemi, örneğin "2026-12". */
@@ -73,6 +81,7 @@ public class AyinKitabiOyu extends TemelVarlik {
             throw new GecersizIslemHatasi("Bu ay zaten bu kitaba oy verdiniz");
         }
         this.kitap = yeniKitap;
+        this.oyZamani = LocalDateTime.now();
     }
 
     public Kullanici getKullanici() {

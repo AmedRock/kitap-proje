@@ -1,18 +1,12 @@
 // Masaüstünde yatay menü, küçük ekranlarda açılır menü.
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router'
+import { Link, NavLink } from 'react-router'
 import { ArrowUpRight, LogOut, Menu as MenuSimgesi, X } from 'lucide-react'
 import { useOturum } from './OturumBaglami'
 
 function Menu() {
   const { kullanici, girisYapildi, cikisYap } = useOturum()
-  const yonlendir = useNavigate()
   const [acik, setAcik] = useState(false)
-
-  function cikisaTiklandi() {
-    cikisYap()
-    yonlendir('/giris')
-  }
 
   return (
     <header className="menu" onKeyDown={(e) => { if (e.key === 'Escape') setAcik(false) }}>
@@ -41,7 +35,7 @@ function Menu() {
                 <span className="avatar" aria-hidden="true">{kullanici.kullaniciAdi[0]}</span>
                 <span>@{kullanici.kullaniciAdi}</span>
               </NavLink>
-              <button type="button" className="cikis" onClick={cikisaTiklandi} aria-label="Çıkış" title="Çıkış">
+              <button type="button" className="cikis" onClick={cikisYap} aria-label="Çıkış" title="Çıkış">
                 <LogOut size={19} /><span>Çıkış</span>
               </button>
             </nav>

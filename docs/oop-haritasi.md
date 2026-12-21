@@ -56,7 +56,7 @@
 | **record (değişmez nesne)** | `dto/KayitIstek.java`, `dto/KullaniciCevap.java` (bütün DTO'lar) | Alanlar, constructor ve okuma metotları otomatik; nesne oluştuktan sonra değişmez | ✅ |
 | **Erişim belirleyiciler** | `model/TemelPaylasim.java` | `protected` constructor (sadece alt sınıflar), `private` alanlar, `public` getter'lar | ✅ |
 | | `model/Takas.java` | `private durumOlmali()`: sınıf içi yardımcı metot | ✅ |
-| **Enum** | `model/TakasDurumu.java` | 5 sabit + `sonlandiMi()` metodu; `dto/TakasCevap.java` içinde `bitti` alanı bununla hesaplanır | ✅ |
+| **Enum** | `model/TakasDurumu.java` | 5 sabit + `sonlandiMi()` ve `iletisimAcikMi()` metotları; `dto/TakasCevap.java` içinde `bitti` alanı ve e-postaların gösterilmesi bunlarla belirlenir | ✅ |
 | | `model/KopyaDurumu.java`, `model/RafDurumu.java` | Alanı ve constructor'ı olan enum (`getAciklama()`) | ✅ |
 | | `servis/KopyaServisi.java` → `durumlariListele()` | `KopyaDurumu.values()` ile bütün sabitler döngüde gezilir | ✅ |
 | **Kompozisyon / ilişki** | `model/Takas.java` | Takas, iki `Kopya` ve iki `Kullanici` nesnesi içerir | ✅ |
@@ -72,6 +72,7 @@
 | | `servis/RafServisi.java` → `rafOzeti()` | `EnumMap<RafDurumu, Integer>`: anahtarı enum olan Map, her listede kaç kitap var | ✅ |
 | | `servis/KopyaServisi.java` | `Set.of("image/jpeg", ...)`: izinli fotoğraf türleri, `contains()` ile kontrol | ✅ |
 | | `servis/AyinKitabiServisi.java` → `gecmisAylar()` | `LinkedHashMap` + `putIfAbsent()`: sıralı sorgu sonucundan her ayın sadece ilk satırı (kazanan) alınır, sıra korunur | ✅ |
+| | `servis/GonderiServisi.java` → `gonderileriListele()` | `Map<Long, List<YorumCevap>>`: yorumlar tek sorguda alınıp gönderilere dağıtılır | ✅ |
 | **İstisna yönetimi** | `model/Takas.java` → `istisna/` | Entity kuralı bozulunca `throw new GecersizIslemHatasi(...)`, `GlobalHataYakalayici` yakalar | ✅ |
 | | `servis/KullaniciServisi.java` | Şifre yanlışsa `throw new HataliGirisHatasi(...)` → 401 | ✅ |
 | | `servis/KopyaServisi.java` | Başkasının kopyasını değiştirmeye çalışınca `throw new YetkisizIslemHatasi(...)` → 403 | ✅ |

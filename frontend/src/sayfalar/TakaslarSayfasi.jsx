@@ -4,6 +4,7 @@
 //   Giden + BEKLIYOR → İptal et
 //   KABUL (iki taraf da) → Tamamla (kitaplar el değiştirir) ya da Vazgeç (iptal)
 //   RED, IPTAL, TAMAMLANDI → bitti, düğme yok
+// Teklif kabul edilince iki taraf birbirinin e-postasını görür (öncesinde backend göndermez).
 
 import SayfaBasligi from '../bilesenler/SayfaBasligi'
 import { ArrowLeftRight } from 'lucide-react'
@@ -103,6 +104,7 @@ function TakasKarti({ takas, gelenMi, islemYap, bekleniyor }) {
   const benimVerecegim = gelenMi ? takas.istenenKopya : takas.teklifEdilenKopya
   const benimAlacagim = gelenMi ? takas.teklifEdilenKopya : takas.istenenKopya
   const karsiTaraf = gelenMi ? takas.teklifEdenKullaniciAdi : takas.teklifAlanKullaniciAdi
+  const karsiEposta = gelenMi ? takas.teklifEdenEposta : takas.teklifAlanEposta
 
   return (
     <div className="takas-karti">
@@ -119,6 +121,15 @@ function TakasKarti({ takas, gelenMi, islemYap, bekleniyor }) {
       </div>
 
       {takas.mesaj && <p className="kart-aciklama">"{takas.mesaj}"</p>}
+
+      {karsiEposta && (
+        <p>
+          İletişim: <a href={'mailto:' + karsiEposta}>{karsiEposta}</a>
+        </p>
+      )}
+      {takas.durum === 'BEKLIYOR' && (
+        <p className="soluk">Teklif kabul edilirse birbirinizin e-posta adresini görürsünüz.</p>
+      )}
 
       <div className="kart-dugmeler">
         {takas.durum === 'BEKLIYOR' && gelenMi && (
@@ -144,7 +155,7 @@ function TakasKarti({ takas, gelenMi, islemYap, bekleniyor }) {
             <button type="button" className="dugme ikincil" disabled={bekleniyor} onClick={vazgec}>
               Takastan vazgeç
             </button>
-            <span className="soluk">Buluşup kitapları değiştirdikten sonra basın.</span>
+            <span className="soluk">E-posta ile anlaşıp buluşun, kitapları değiştirdikten sonra basın.</span>
           </>
         )}
       </div>

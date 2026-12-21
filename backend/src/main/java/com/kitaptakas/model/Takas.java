@@ -85,10 +85,15 @@ public class Takas extends TemelVarlik {
 
     /** Kitaplar elden ele geçince çağrılır: kopyaların sahipleri yer değiştirir. */
     public void tamamla() {
-        durumOlmali(TakasDurumu.KABUL, "tamamlanamaz");
+        tamamlanabilirOlmali();
         istenenKopya.sahipDegistir(teklifEden);
         teklifEdilenKopya.sahipDegistir(teklifAlan);
         this.durum = TakasDurumu.TAMAMLANDI;
+    }
+
+    /** Sadece kabul edilmiş takas tamamlanabilir, değilse hata fırlatır. */
+    public void tamamlanabilirOlmali() {
+        durumOlmali(TakasDurumu.KABUL, "tamamlanamaz");
     }
 
     public boolean taraflardanMi(Kullanici kullanici) {

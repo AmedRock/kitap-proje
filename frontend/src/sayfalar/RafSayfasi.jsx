@@ -17,28 +17,35 @@ function RafSayfasi() {
   const [kayitlar, setKayitlar] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState(null)
+  const [yenileme, setYenileme] = useState(0) // artınca liste arka planda yeniden yüklenir
 
   useEffect(() => {
     rafDurumlariniGetir().then(setDurumlar).catch(() => {})
   }, [])
 
-  // Seçili liste değişince kayıtlar ve sayılar yeniden yüklenir
+  // Seçili liste değişince kayıtlar ve sayılar yeniden yüklenir.
+  // gecerli: sekme değiştiyse önceki sekmenin geç gelen cevabı gösterilmez
   useEffect(() => {
-    listeyiYukle(secili)
-  }, [secili])
+    let gecerli = true
+    Promise.all([rafimiGetir(secili), rafOzetiniGetir()])
+      .then(([liste, sayilar]) => {
+        if (!gecerli) return
+        setKayitlar(liste)
+        setOzet(sayilar)
+        setHata(null)
+      })
+      .catch((err) => { if (gecerli) setHata(err.message) })
+      .finally(() => { if (gecerli) setYukleniyor(false) })
+    return () => { gecerli = false }
+  }, [secili, yenileme])
 
-  async function listeyiYukle(durum) {
+  // Eski kartlar hemen silinir: kaydedilmemiş seçimler ve "Kaydedildi" yazısı yeni sekmeye taşınmaz
+  function sekmeSec(yeniSekme) {
+    if (yeniSekme === secili) return
+    setSecili(yeniSekme)
+    setKayitlar([])
     setYukleniyor(true)
     setHata(null)
-    try {
-      const [liste, sayilar] = await Promise.all([rafimiGetir(durum), rafOzetiniGetir()])
-      setKayitlar(liste)
-      setOzet(sayilar)
-    } catch (err) {
-      setHata(err.message)
-    } finally {
-      setYukleniyor(false)
-    }
   }
 
   return (
@@ -46,7 +53,7 @@ function RafSayfasi() {
       <SayfaBasligi baslik="Okuma rafım" cizim="raf" />
 
       <div className="sekmeler raf-sekmeleri">
-        <button type="button" aria-pressed={secili === ''} className={secili === '' ? 'sekme secili' : 'sekme'} onClick={() => setSecili('')}>
+        <button type="button" aria-pressed={secili === ''} className={secili === '' ? 'sekme secili' : 'sekme'} onClick={() => sekmeSec('')}>
           Hepsi
         </button>
         {Object.entries(durumlar).map(([anahtar, ad]) => (
@@ -54,17 +61,17 @@ function RafSayfasi() {
             key={anahtar}
             type="button"
             aria-pressed={secili === anahtar} className={secili === anahtar ? 'sekme secili' : 'sekme'}
-            onClick={() => setSecili(anahtar)}
+            onClick={() => sekmeSec(anahtar)}
           >
             {ad} <span>{ozet[anahtar] || 0}</span>
           </button>
         ))}
       </div>
 
-      {/* Yükleniyor yazısı sadece liste boşken görünür; kaydettikten sonra liste yenilenirken
-          kartlar ekranda kalır, böylece "Kaydedildi" mesajı kaybolmaz. */}
+      {/* Yükleniyor yazısı sadece sekme değişince görünür; kaydettikten sonra liste arka planda
+          yenilenir, kartlar ekranda kalır ve "Kaydedildi" mesajı kaybolmaz. */}
       <YuklemeDurumu
-        yukleniyor={yukleniyor && kayitlar.length === 0}
+        yukleniyor={yukleniyor}
         hata={hata}
         bos={kayitlar.length === 0}
         bosMesaj="Bu listede kitap yok. Kitap sayfasından rafına ekleyebilirsin."
@@ -75,7 +82,7 @@ function RafSayfasi() {
             key={kayit.id}
             kayit={kayit}
             durumlar={durumlar}
-            degisti={() => listeyiYukle(secili)} // listesi değişen kitap başka sekmeye geçebilir
+            degisti={() => setYenileme((sayi) => sayi + 1)} // listesi değişen kitap başka sekmeye geçebilir
           />
         ))}
 

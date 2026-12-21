@@ -166,10 +166,10 @@ public class TakasServisi {
         if (!takas.taraflardanMi(kullanici)) {
             throw new YetkisizIslemHatasi("Bu takası tamamlama yetkiniz yok");
         }
+        takas.tamamlanabilirOlmali(); // önce durum: bitmiş takasta "kitap sahibinde değil" denmesin
         kopyalarSahiplerindeOlmali(takas);
 
         takas.tamamla();
-
         kaydet(takas);
         return TakasCevap.takastan(takas);
     }

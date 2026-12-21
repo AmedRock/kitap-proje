@@ -8,11 +8,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -73,12 +76,28 @@ public class GlobalHataYakalayici {
                 .body(ApiCevap.hata("Fotoğraf en fazla 2 MB olabilir"));
     }
 
-    /** Fotoğraf yükleme isteğinde "dosya" alanı hiç gönderilmezse. */
-    @ExceptionHandler(MissingServletRequestPartException.class)
-    public ResponseEntity<ApiCevap<Void>> eksikDosyayiYakala(MissingServletRequestPartException hata) {
+    /** Fotoğraf yükleme isteğinde "dosya" alanı yoksa ya da istek dosya biçiminde (multipart) değilse. */
+    @ExceptionHandler({MissingServletRequestPartException.class, MultipartException.class})
+    public ResponseEntity<ApiCevap<Void>> eksikDosyayiYakala(Exception hata) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiCevap.hata("Fotoğraf seçilmedi"));
+    }
+
+    /** Adres doğru ama istek türü yanlışsa: GET beklenen adrese DELETE gibi. */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ApiCevap<Void>> yanlisIstekTurunuYakala(HttpRequestMethodNotSupportedException hata) {
+        return ResponseEntity
+                .status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(ApiCevap.hata("Bu adres " + hata.getMethod() + " isteğini desteklemiyor"));
+    }
+
+    /** İstek gövdesi JSON yerine başka bir biçimde gelirse. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiCevap<Void>> yanlisIcerikTurunuYakala(HttpMediaTypeNotSupportedException hata) {
+        return ResponseEntity
+                .status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(ApiCevap.hata("Gönderilen verinin biçimi desteklenmiyor"));
     }
 
     /** Olmayan bir adrese istek gelirse. */

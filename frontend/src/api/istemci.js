@@ -4,7 +4,7 @@
 // Vite de onu backend'e (localhost:8080) iletir. Ayarı vite.config.js'te.
 //
 // Token varsa her isteğe "Authorization: Bearer <token>" başlığı eklenir.
-// Backend 401 dönerse (token süresi dolmuş ya da geçersiz) oturum silinir
+// Backend 401 dönerse (token yok, süresi dolmuş ya da geçersiz) oturum silinir
 // ve kullanıcı giriş sayfasına gönderilir.
 
 import { oturumuSil, tokeniGetir } from './tokenDeposu'
@@ -34,9 +34,9 @@ export async function istekGonder(yol, ayarlar = {}) {
     throw new Error('Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip birazdan tekrar dene.')
   }
 
-  // Token ile gittik ama 401 geldi: oturum artık geçersiz.
-  // (Giriş isteğinde token yoktur; yanlış şifrenin 401'i buraya girmez.)
-  if (cevap.status === 401 && token) {
+  // 401: oturum artık geçersiz ya da başka sekmede çıkış yapılmış.
+  // Giriş isteği (/api/auth/...) hariç: oradaki 401 "şifre yanlış" demektir, mesajı ekranda gösterilir.
+  if (cevap.status === 401 && !yol.startsWith('/api/auth/')) {
     oturumuSil()
     window.location.href = '/giris'
     throw new Error('Oturum süresi doldu, tekrar giriş yapın')

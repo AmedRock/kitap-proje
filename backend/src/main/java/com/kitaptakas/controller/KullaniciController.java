@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Giriş gerekli (Authorization: Bearer <token>):
  *   GET  /api/kullanicilar/ben        Kendi profilini getir
  *   PUT  /api/kullanicilar/ben        Ad soyad ve şehri güncelle
- *   PUT  /api/kullanicilar/ben/sifre  Şifre değiştir
+ *   PUT  /api/kullanicilar/ben/sifre  Şifre değiştir, yeni token al (eski token'lar geçersiz olur)
  *
  * @AuthenticationPrincipal Long kullaniciId: JwtFiltresi'nin token'dan okuduğu id.
  */
@@ -62,9 +62,8 @@ public class KullaniciController {
     }
 
     @PutMapping("/kullanicilar/ben/sifre")
-    public ApiCevap<Void> sifremiDegistir(@AuthenticationPrincipal Long kullaniciId,
-                                          @Valid @RequestBody SifreDegistirIstek istek) {
-        kullaniciServisi.sifreDegistir(kullaniciId, istek);
-        return ApiCevap.basari("Şifre değiştirildi", null);
+    public ApiCevap<GirisCevap> sifremiDegistir(@AuthenticationPrincipal Long kullaniciId,
+                                                @Valid @RequestBody SifreDegistirIstek istek) {
+        return ApiCevap.basari("Şifre değiştirildi", kullaniciServisi.sifreDegistir(kullaniciId, istek));
     }
 }

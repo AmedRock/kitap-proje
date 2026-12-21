@@ -108,10 +108,15 @@ public class AyinKitabiServisi {
     }
 
     private List<AyinKitabiCevap> cevaplaraCevir(List<OySayimi> sayimlar) {
+        List<Long> kitapIdleri = new ArrayList<>();
+        for (OySayimi sayim : sayimlar) {
+            kitapIdleri.add(sayim.kitapId());
+        }
+        Map<Long, Kitap> kitaplar = kitapServisi.kitaplariBul(kitapIdleri);
+
         List<AyinKitabiCevap> cevaplar = new ArrayList<>();
         for (OySayimi sayim : sayimlar) {
-            Kitap kitap = kitapServisi.kitapBul(sayim.kitapId());
-            cevaplar.add(AyinKitabiCevap.sayimdan(sayim, kitap));
+            cevaplar.add(AyinKitabiCevap.sayimdan(sayim, kitaplar.get(sayim.kitapId())));
         }
         return cevaplar;
     }

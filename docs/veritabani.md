@@ -25,15 +25,15 @@ erDiagram
 
 | Sınıf | Tablo | Alanlar | Kurallar |
 |---|---|---|---|
-| `Kullanici` | kullanicilar | adSoyad, kullaniciAdi, eposta, sifreHash, sehir | kullaniciAdi ve eposta tekil |
-| `Kitap` | kitaplar | ad, yazar, isbn, kapakUrl, tur | isbn tekil, boş olabilir (boşsa `""` değil `null` kaydedin) |
+| `Kullanici` | kullanicilar | adSoyad, kullaniciAdi, eposta, sifreHash, sehir, sifreDegismeZamani | kullaniciAdi ve eposta tekil · şifre değişince eski token'lar geçersiz |
+| `Kitap` | kitaplar | ad, yazar, isbn, kapakUrl, tur | isbn tekil, 13 haneli saklanır, boş olabilir (boşsa `""` değil `null` kaydedin) |
 | `Kopya` | kopyalar | kitap, sahip, durum (`KopyaDurumu`), fotografUrl, aciklama, takasaAcik | |
 | `Takas` | takaslar | teklifEden, teklifAlan, istenenKopya, teklifEdilenKopya, durum (`TakasDurumu`), mesaj | teklifAlan = istenen kopyanın sahibi |
 | `RafKaydi` | raf_kayitlari | kullanici, kitap, rafDurumu (`RafDurumu`), puan, yorum | (kullanici, kitap) tekil · puan 1–5, sadece `OKUDUM` |
 | `Topluluk` | topluluklar + topluluk_uyeleri | ad, aciklama, kurucu, uyeler | kurucu otomatik üye, ayrılamaz |
 | `Gonderi` | gonderiler | yazar, icerik, topluluk, kitap | `TemelPaylasim`'dan türer |
 | `Yorum` | yorumlar | yazar, icerik, gonderi | `TemelPaylasim`'dan türer |
-| `AyinKitabiOyu` | ayin_kitabi_oylari | kullanici, kitap, donem ("2026-12") | (kullanici, donem) tekil · ayın kitabı sorguyla bulunur (en çok oy; eşitlikte ilk oyu alan) · oy aynı ay içinde `kitabiDegistir()` ile başka kitaba taşınabilir |
+| `AyinKitabiOyu` | ayin_kitabi_oylari | kullanici, kitap, donem ("2026-12"), oyZamani | (kullanici, donem) tekil · ayın kitabı sorguyla bulunur (en çok oy; eşitlikte ilk oyu alan) · oy aynı ay içinde `kitabiDegistir()` ile başka kitaba taşınabilir |
 
 ## Durum geçişleri (Takas)
 

@@ -15,7 +15,7 @@ import java.util.Optional;
  * Ayın kitabı ayrı bir tabloda tutulmaz; aşağıdaki sorgular oyları sayarak bulur.
  *
  * Sıralama: en çok oy alan önce. Oy sayısı eşitse ilk oyu daha önce alan kitap önce
- * (min(o.id): en küçük id = en eski oy).
+ * (min(...): o kitaba verilen en eski oyun zamanı. coalesce: oyZamani boşsa olusturmaTarihi alınır).
  */
 public interface AyinKitabiOyuRepository extends JpaRepository<AyinKitabiOyu, Long> {
 
@@ -29,7 +29,7 @@ public interface AyinKitabiOyuRepository extends JpaRepository<AyinKitabiOyu, Lo
     @Query("select new com.kitaptakas.dto.OySayimi(o.donem, o.kitap.id, count(o)) "
             + "from AyinKitabiOyu o where o.donem = :donem "
             + "group by o.donem, o.kitap.id "
-            + "order by count(o) desc, min(o.id) asc")
+            + "order by count(o) desc, min(coalesce(o.oyZamani, o.olusturmaTarihi)) asc")
     List<OySayimi> donemSiralamasi(@Param("donem") String donem);
 
     /**
@@ -40,6 +40,6 @@ public interface AyinKitabiOyuRepository extends JpaRepository<AyinKitabiOyu, Lo
     @Query("select new com.kitaptakas.dto.OySayimi(o.donem, o.kitap.id, count(o)) "
             + "from AyinKitabiOyu o where o.donem < :buDonem "
             + "group by o.donem, o.kitap.id "
-            + "order by o.donem desc, count(o) desc, min(o.id) asc")
+            + "order by o.donem desc, count(o) desc, min(coalesce(o.oyZamani, o.olusturmaTarihi)) asc")
     List<OySayimi> gecmisDonemSayimlari(@Param("buDonem") String buDonem);
 }

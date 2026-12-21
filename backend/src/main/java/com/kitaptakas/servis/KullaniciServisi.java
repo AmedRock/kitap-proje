@@ -85,7 +85,8 @@ public class KullaniciServisi {
         return KullaniciCevap.kullanicidan(kullanici);
     }
 
-    public void sifreDegistir(Long kullaniciId, SifreDegistirIstek istek) {
+    /** Şifreyi değiştirir. Eski token'lar geçersiz olur; bu cihaz çıkış yapmasın diye yeni token döner. */
+    public GirisCevap sifreDegistir(Long kullaniciId, SifreDegistirIstek istek) {
         Kullanici kullanici = kullaniciBul(kullaniciId);
 
         if (!sifreKodlayici.matches(istek.mevcutSifre(), kullanici.getSifreHash())) {
@@ -94,6 +95,7 @@ public class KullaniciServisi {
 
         kullanici.sifreDegistir(sifreyiKodla(istek.yeniSifre()));
         kullaniciRepository.save(kullanici);
+        return girisCevabiOlustur(kullanici);
     }
 
     /**

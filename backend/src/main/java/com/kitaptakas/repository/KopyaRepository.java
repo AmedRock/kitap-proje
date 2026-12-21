@@ -3,6 +3,8 @@ package com.kitaptakas.repository;
 import com.kitaptakas.model.Kitap;
 import com.kitaptakas.model.Kopya;
 import com.kitaptakas.model.Kullanici;
+import org.springframework.data.jpa.repository.EntityGraph.EntityGraphType;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,13 +15,18 @@ import java.util.List;
  * Kopya (kullanıcının elindeki fiziksel kitap) tablosuna erişim.
  * Basit sorgular metot adından üretilir. OrderByIdDesc: en son eklenen en başta.
  * Arama sorgusu birden çok koşul içerdiği için @Query ile elle yazılmıştır.
+ *
+ * @EntityGraph: bağlı kayıtlar (kitap, sahip) listeyle aynı sorguda gelir.
+ * Yazılmazsa Hibernate her satır için ayrı sorgu atar ve liste yavaş açılır.
  */
 public interface KopyaRepository extends JpaRepository<Kopya, Long> {
 
     /** Bir kullanıcının bütün kopyaları (takasa açık olsun olmasın). */
+    @EntityGraph(type = EntityGraphType.LOAD, attributePaths = {"kitap", "sahip"})
     List<Kopya> findBySahipOrderByIdDesc(Kullanici sahip);
 
     /** Bir kitabın takasa açık kopyaları (kitap sayfasında "kimde var?" listesi). */
+    @EntityGraph(type = EntityGraphType.LOAD, attributePaths = {"kitap", "sahip"})
     List<Kopya> findByKitapAndTakasaAcikTrueOrderByIdDesc(Kitap kitap);
 
     /**
@@ -45,6 +52,7 @@ public interface KopyaRepository extends JpaRepository<Kopya, Long> {
               AND (:sehir = '' OR LOWER(TRANSLATE(k.sahip.sehir, 'çğıöşüâîûÇĞİIÖŞÜÂÎÛ', 'cgiosuaiuCGIIOSUAIU')) = :sehir)
             ORDER BY k.id DESC
             """)
+    @EntityGraph(type = EntityGraphType.LOAD, attributePaths = {"kitap", "sahip"})
     List<Kopya> takasaAciklardaAra(@Param("arama") String arama,
                                    @Param("tur") String tur,
                                    @Param("sehir") String sehir);

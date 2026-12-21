@@ -4,6 +4,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 /**
  * Sisteme üye olan kişi.
  *
@@ -31,6 +34,9 @@ public class Kullanici extends TemelVarlik {
     @Column(length = 50)
     private String sehir;
 
+    /** Şifre en son ne zaman değişti? Hiç değişmediyse boş. Daha eski token'lar geçersiz sayılır. */
+    private Instant sifreDegismeZamani;
+
     /** JPA'nın veritabanından nesne oluşturması için gerekli. Kodda kullanılmaz. */
     protected Kullanici() {
     }
@@ -50,6 +56,16 @@ public class Kullanici extends TemelVarlik {
 
     public void sifreDegistir(String yeniSifreHash) {
         this.sifreHash = yeniSifreHash;
+        this.sifreDegismeZamani = Instant.now();
+    }
+
+    /**
+     * Bu anda üretilmiş token hâlâ geçerli mi? Şifre değişmeden önce üretildiyse değil.
+     * Token'daki zaman saniye hassasiyetinde olduğu için şifre zamanı da saniyeye yuvarlanır.
+     */
+    public boolean tokenGecerliMi(Instant tokenZamani) {
+        return sifreDegismeZamani == null
+                || !tokenZamani.isBefore(sifreDegismeZamani.truncatedTo(ChronoUnit.SECONDS));
     }
 
     public String getAdSoyad() {

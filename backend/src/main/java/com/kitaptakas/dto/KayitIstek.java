@@ -26,7 +26,8 @@ public record KayitIstek(
         String kullaniciAdi,
 
         @NotBlank(message = "E-posta boş olamaz")
-        @Email(message = "Geçerli bir e-posta girin")
+        // regexp: "a@b" gibi nokta içermeyen adresler de reddedilir
+        @Email(regexp = ".+@.+\\..+", message = "Geçerli bir e-posta girin")
         @Size(max = 150, message = "E-posta en fazla 150 karakter olabilir")
         String eposta,
 

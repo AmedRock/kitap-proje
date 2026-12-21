@@ -26,8 +26,14 @@ import KitapSecici from '../bilesenler/KitapSecici'
 import { useOturum } from '../bilesenler/OturumBaglami'
 import { tarihYaz } from '../bilesenler/tarihYaz'
 
+// key={id}: adresteki id değişince React sayfayı sıfırdan kurar. Böylece önceki topluluğun
+// geç gelen cevabı ya da hatası yeni sayfada görünmez.
 function ToplulukDetaySayfasi() {
   const { id } = useParams()
+  return <ToplulukDetay key={id} id={id} />
+}
+
+function ToplulukDetay({ id }) {
   const [topluluk, setTopluluk] = useState(null)
   const [gonderiler, setGonderiler] = useState([])
   const [hata, setHata] = useState(null)
