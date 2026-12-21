@@ -25,10 +25,10 @@ import java.util.List;
  *   GET  /api/takaslar/{id}           Tek takas (sadece taraflar)
  *   PUT  /api/takaslar/{id}/kabul     Kabul et (sadece teklifi alan)
  *   PUT  /api/takaslar/{id}/red       Reddet (sadece teklifi alan)
- *   PUT  /api/takaslar/{id}/iptal     İptal et (sadece teklifi gönderen)
+ *   PUT  /api/takaslar/{id}/iptal     İptal et (beklerken teklifi gönderen, kabulden sonra iki taraf)
  *   PUT  /api/takaslar/{id}/tamamla   Tamamla, kitaplar el değiştirir (iki taraftan biri)
  *
- * Durum akışı: BEKLIYOR → KABUL → TAMAMLANDI, BEKLIYOR → RED, BEKLIYOR → IPTAL
+ * Durum akışı: BEKLIYOR → KABUL → TAMAMLANDI, BEKLIYOR → RED, BEKLIYOR → IPTAL, KABUL → IPTAL
  * (kurallar model/Takas.java içinde)
  */
 @RestController
@@ -74,7 +74,7 @@ public class TakasController {
 
     @PutMapping("/{id}/iptal")
     public ApiCevap<TakasCevap> iptalEt(@AuthenticationPrincipal Long kullaniciId, @PathVariable Long id) {
-        return ApiCevap.basari("Teklif iptal edildi", takasServisi.iptalEt(kullaniciId, id));
+        return ApiCevap.basari("Takas iptal edildi", takasServisi.iptalEt(kullaniciId, id));
     }
 
     @PutMapping("/{id}/tamamla")

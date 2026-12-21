@@ -110,15 +110,19 @@ function ToplulukKurFormu() {
   const [ad, setAd] = useState('')
   const [aciklama, setAciklama] = useState('')
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   async function kur(e) {
     e.preventDefault()
     setHata(null)
+    setBekleniyor(true) // cevap gelene kadar düğme kapalı, çift tıklama iki topluluk kurmaz
     try {
       const yeni = await toplulukKur({ ad, aciklama })
       yonlendir('/topluluk/' + yeni.id)
     } catch (err) {
       setHata(err.message) // örn. "Topluluk adı boş olamaz"
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -132,7 +136,9 @@ function ToplulukKurFormu() {
         Açıklama (isteğe bağlı)
         <textarea value={aciklama} onChange={(e) => setAciklama(e.target.value)} maxLength={500} rows={3} />
       </label>
-      <button type="submit">Kur</button>
+      <button type="submit" disabled={bekleniyor}>
+        {bekleniyor ? 'Kuruluyor...' : 'Kur'}
+      </button>
       {hata && <p className="hata">{hata}</p>}
     </form>
   )

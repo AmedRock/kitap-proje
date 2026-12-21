@@ -9,7 +9,11 @@ function KitapKapagi({ adres, ad, buyuk = false, kucuk = false }) {
   if (kucuk) sinif += ' kucuk'
 
   if (adres && adres !== bozukAdres) {
-    return <img className={sinif} src={adres} alt={ad} onError={() => setBozukAdres(adres)} />
+    // Open Library kapağı olmayan kitap için 1x1 boş resim verir; hata sayılmadığından boyutuna bakılır.
+    function yuklendi(olay) {
+      if (olay.target.naturalWidth <= 1) setBozukAdres(adres)
+    }
+    return <img className={sinif} src={adres} alt={ad} onLoad={yuklendi} onError={() => setBozukAdres(adres)} />
   }
 
   // Aynı kitabın rengi listede ve detay sayfasında aynı kalır.

@@ -24,6 +24,7 @@ function AyinKitabiSayfasi() {
   const [hata, setHata] = useState(null)
   const [mesaj, setMesaj] = useState(null)
   const [kitapAraniyor, setKitapAraniyor] = useState(false)
+  const [bekleniyor, setBekleniyor] = useState(false) // oy gönderilirken bütün oy düğmeleri kapalı
 
   useEffect(() => {
     Promise.all([buAyinDurumunuGetir(), gecmisAylariGetir()])
@@ -37,23 +38,29 @@ function AyinKitabiSayfasi() {
   async function oyla(kitap) {
     setHata(null)
     setMesaj(null)
+    setBekleniyor(true)
     try {
       setDurum(await oyVer(kitap.id))
       setMesaj('Oyun "' + kitap.ad + '" kitabına verildi')
       setKitapAraniyor(false)
     } catch (err) {
       setHata(err.message) // örn. "Bu kitaba zaten oy verdiniz"
+    } finally {
+      setBekleniyor(false)
     }
   }
 
   async function geriAl() {
     setHata(null)
     setMesaj(null)
+    setBekleniyor(true)
     try {
       setDurum(await oyumuGeriAl())
       setMesaj('Oyun geri alındı')
     } catch (err) {
       setHata(err.message)
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -97,7 +104,7 @@ function AyinKitabiSayfasi() {
             <span>
               Oyun: <strong>{benimSatirim.kitap.ad}</strong>
             </span>
-            <button type="button" className="dugme ikincil" onClick={geriAl}>
+            <button type="button" className="dugme ikincil" disabled={bekleniyor} onClick={geriAl}>
               Oyumu geri al
             </button>
           </>
@@ -123,7 +130,7 @@ function AyinKitabiSayfasi() {
           {satir.kitap.id === durum.benimOyumKitapId ? (
             <span className="etiket">Oyun burada</span>
           ) : (
-            <button type="button" className="dugme" onClick={() => oyla(satir.kitap)}>
+            <button type="button" className="dugme" disabled={bekleniyor} onClick={() => oyla(satir.kitap)}>
               {durum.benimOyumKitapId ? 'Oyumu taşı' : 'Oy ver'}
             </button>
           )}
@@ -137,7 +144,7 @@ function AyinKitabiSayfasi() {
           {kitapAraniyor ? 'Vazgeç' : 'Listede olmayan bir kitaba oy ver'}
         </button>
       </p>
-      {kitapAraniyor && <KitapSecici dugmeYazisi="Oy ver" secildi={oyla} />}
+      {kitapAraniyor && <KitapSecici dugmeYazisi="Oy ver" secildi={oyla} bekleniyor={bekleniyor} />}
 
       {/* 5. Geçmiş aylar */}
       <h2>Geçmiş aylar</h2>

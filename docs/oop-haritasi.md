@@ -77,7 +77,7 @@
 | | `servis/RafServisi.java` | Aynı kitabı rafa ikinci kez ekleme → 400, başkasının raf kaydını değiştirme → 403. Puan kuralı `RafKaydi.puanVer()` içinde | ✅ |
 | | `servis/ToplulukServisi.java`, `servis/GonderiServisi.java` | Tekrar katılma / kurucunun ayrılması → 400 (kural `Topluluk.uyeEkle()` / `uyeCikar()` içinde); üye değilken yazma, başkasının gönderisini silme → 403 | ✅ |
 | | `servis/AyinKitabiServisi.java` | Oy vermeden geri alma → 400; aynı kitaba tekrar oy, geçmiş ayın oyunu değiştirme → 400 (kural `AyinKitabiOyu.kitabiDegistir()` içinde) | ✅ |
-| | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural) | ✅ |
+| | `servis/TakasServisi.java` | Kendi kitabını isteme → 400, başkasına gelen teklifi kabul etme → 403. Durum kuralı ise `Takas.kabulEt()` içinde (iki katman, iki tür kural). Kapalı ya da başkasına sözlü kopyayla teklif/kabul → 400 | ✅ |
 | | `guvenlik/JwtServisi.java` | Bilerek yakalanan yer: bozuk token hata fırlatmaz, "giriş yapılmamış" sayılır | ✅ |
 | | `servis/KopyaServisi.java` → `fotografiKontrolEt()` | Boş dosya, yanlış tür, 2 MB üstü → 400. Başkasının kopyasına fotoğraf → 403 | ✅ |
 | | `servis/SupabaseDepolamaServisi.java` | **Hata çevirme:** `catch (RestClientException \| IOException)` (çoklu catch) dış servisin hatasını yakalar, projenin kendi `DepolamaHatasi`'na (503) çevirip yeniden fırlatır | ✅ |

@@ -1,12 +1,13 @@
 // Sistemdeki kitaplar arasından bir kitap seçtiren küçük arama kutusu.
 // İki yerde kullanılır: toplulukta gönderiye kitap eklerken ve ayın kitabına oy verirken.
 // Kullanım: <KitapSecici dugmeYazisi="Oy ver" secildi={(kitap) => ...} />
+// bekleniyor true ise seçme düğmeleri kapalıdır (seçim backend'e gönderilirken ikinci kez basılmasın).
 
 import { useState } from 'react'
 import { kitaplariAra } from '../api/kitapApi'
 import KitapKapagi from './KitapKapagi'
 
-function KitapSecici({ dugmeYazisi = 'Seç', secildi }) {
+function KitapSecici({ dugmeYazisi = 'Seç', secildi, bekleniyor = false }) {
   const [arama, setArama] = useState('')
   const [sonuclar, setSonuclar] = useState(null) // null = henüz aranmadı
   const [hata, setHata] = useState(null)
@@ -40,7 +41,7 @@ function KitapSecici({ dugmeYazisi = 'Seç', secildi }) {
               <strong>{kitap.ad}</strong>
               <span className="soluk">{kitap.yazar}</span>
             </div>
-            <button type="button" className="dugme" onClick={() => secildi(kitap)}>
+            <button type="button" className="dugme" disabled={bekleniyor} onClick={() => secildi(kitap)}>
               {dugmeYazisi}
             </button>
           </div>

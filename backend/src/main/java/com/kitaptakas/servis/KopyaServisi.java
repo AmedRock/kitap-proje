@@ -10,7 +10,9 @@ import com.kitaptakas.model.Kitap;
 import com.kitaptakas.model.Kopya;
 import com.kitaptakas.model.KopyaDurumu;
 import com.kitaptakas.model.Kullanici;
+import com.kitaptakas.model.TakasDurumu;
 import com.kitaptakas.repository.KopyaRepository;
+import com.kitaptakas.repository.TakasRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -44,15 +46,18 @@ public class KopyaServisi {
     private static final Set<String> IZINLI_FOTOGRAF_TURLERI = Set.of("image/jpeg", "image/png", "image/webp");
 
     private final KopyaRepository kopyaRepository;
+    private final TakasRepository takasRepository;
     private final KitapServisi kitapServisi;
     private final KullaniciServisi kullaniciServisi;
     private final DepolamaServisi depolamaServisi;
 
     public KopyaServisi(KopyaRepository kopyaRepository,
+                        TakasRepository takasRepository,
                         KitapServisi kitapServisi,
                         KullaniciServisi kullaniciServisi,
                         DepolamaServisi depolamaServisi) {
         this.kopyaRepository = kopyaRepository;
+        this.takasRepository = takasRepository;
         this.kitapServisi = kitapServisi;
         this.kullaniciServisi = kullaniciServisi;
         this.depolamaServisi = depolamaServisi;
@@ -123,8 +128,12 @@ public class KopyaServisi {
         return KopyaCevap.kopyadan(kopya);
     }
 
+    /** Kabul edilmiş bir takasta sözü verilen kopya, o takas bitene kadar yeniden açılamaz. */
     public KopyaCevap takasaAc(Long kullaniciId, Long kopyaId) {
         Kopya kopya = sahibiOldugunKopyayiBul(kullaniciId, kopyaId);
+        if (!takasRepository.kopyaninTakaslari(kopya, TakasDurumu.KABUL).isEmpty()) {
+            throw new GecersizIslemHatasi("Bu kitap kabul edilmiş bir takasta. Önce takası tamamlayın ya da iptal edin");
+        }
         kopya.takasaAc();
         kopyaRepository.save(kopya);
         return KopyaCevap.kopyadan(kopya);

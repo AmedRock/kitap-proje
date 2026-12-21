@@ -6,6 +6,7 @@ package com.kitaptakas.model;
  * Akış:  BEKLIYOR → KABUL → TAMAMLANDI
  *        BEKLIYOR → RED
  *        BEKLIYOR → IPTAL
+ *        KABUL    → IPTAL   (buluşmadan önce vazgeçilirse)
  *
  * OOP:
  * - Enum: takasın durumu sadece bu 5 değerden biri olabilir.

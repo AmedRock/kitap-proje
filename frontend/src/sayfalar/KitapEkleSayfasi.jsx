@@ -91,6 +91,7 @@ function KitapBilgiAdimi({ ilkBilgi, kaydedildi }) {
     tur: ilkBilgi.tur || '',
   })
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   function alanDegisti(olay) {
     setForm({ ...form, [olay.target.name]: olay.target.value })
@@ -99,11 +100,14 @@ function KitapBilgiAdimi({ ilkBilgi, kaydedildi }) {
   async function kaydet(olay) {
     olay.preventDefault()
     setHata(null)
+    setBekleniyor(true)
     try {
       const kayitli = await kitapEkle(form) // aynı ISBN varsa var olan kitap döner
       kaydedildi(kayitli)
     } catch (err) {
       setHata(err.message)
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -132,7 +136,9 @@ function KitapBilgiAdimi({ ilkBilgi, kaydedildi }) {
         <input name="kapakUrl" value={form.kapakUrl} onChange={alanDegisti} />
       </label>
       {hata && <p className="hata">{hata}</p>}
-      <button type="submit">Kitabı kaydet ve devam et</button>
+      <button type="submit" disabled={bekleniyor}>
+        {bekleniyor ? 'Kaydediliyor...' : 'Kitabı kaydet ve devam et'}
+      </button>
     </form>
   )
 }

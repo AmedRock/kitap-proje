@@ -2,7 +2,7 @@
 // Hangi düğmenin görüneceği durum ve tarafa göre değişir (kurallar backend'de model/Takas.java):
 //   Gelen + BEKLIYOR → Kabul et, Reddet
 //   Giden + BEKLIYOR → İptal et
-//   KABUL (iki taraf da) → Tamamla (kitaplar el değiştirir)
+//   KABUL (iki taraf da) → Tamamla (kitaplar el değiştirir) ya da Vazgeç (iptal)
 //   RED, IPTAL, TAMAMLANDI → bitti, düğme yok
 
 import SayfaBasligi from '../bilesenler/SayfaBasligi'
@@ -25,14 +25,19 @@ function TakaslarSayfasi() {
   const [takaslar, setTakaslar] = useState([])
   const [yukleniyor, setYukleniyor] = useState(true)
   const [hata, setHata] = useState(null)
+  const [yenileme, setYenileme] = useState(0) // artınca liste arka planda yeniden yüklenir
+  const [bekleniyor, setBekleniyor] = useState(false) // işlem sürerken bütün kartların düğmeleri kapalı
 
+  // gecerli: sekme değiştiyse önceki sekmenin geç gelen cevabı gösterilmez
   useEffect(() => {
+    let gecerli = true
     const istek = sekme === 'gelen' ? gelenTakaslariGetir() : gidenTakaslariGetir()
     istek
-      .then(setTakaslar)
-      .catch((err) => setHata(err.message))
-      .finally(() => setYukleniyor(false))
-  }, [sekme])
+      .then((liste) => { if (gecerli) setTakaslar(liste) })
+      .catch((err) => { if (gecerli) setHata(err.message) })
+      .finally(() => { if (gecerli) setYukleniyor(false) })
+    return () => { gecerli = false }
+  }, [sekme, yenileme])
 
   // Sekme değişince yükleniyor yazısı görünür, useEffect yeni listeyi getirir
   function sekmeSec(yeniSekme) {
@@ -42,8 +47,16 @@ function TakaslarSayfasi() {
     setHata(null)
   }
 
-  function takasDegisti(yeniTakas) {
-    setTakaslar((eskiListe) => eskiListe.map((t) => (t.id === yeniTakas.id ? yeniTakas : t)))
+  // islem: "kabul", "red", "iptal", "tamamla". Hata olursa kart kendi içinde gösterir.
+  async function islemYap(takasId, islem) {
+    setBekleniyor(true)
+    try {
+      const yeniTakas = await takasIslemiYap(takasId, islem)
+      setTakaslar((eskiListe) => eskiListe.map((t) => (t.id === yeniTakas.id ? yeniTakas : t)))
+      setYenileme((sayi) => sayi + 1) // kabul, aynı kitabın diğer tekliflerini de iptal eder
+    } finally {
+      setBekleniyor(false)
+    }
   }
 
   return (
@@ -63,23 +76,26 @@ function TakaslarSayfasi() {
 
       {!yukleniyor &&
         takaslar.map((takas) => (
-          <TakasKarti key={takas.id} takas={takas} gelenMi={sekme === 'gelen'} takasDegisti={takasDegisti} />
+          <TakasKarti key={takas.id} takas={takas} gelenMi={sekme === 'gelen'} islemYap={islemYap} bekleniyor={bekleniyor} />
         ))}
     </main>
   )
 }
 
-function TakasKarti({ takas, gelenMi, takasDegisti }) {
+function TakasKarti({ takas, gelenMi, islemYap, bekleniyor }) {
   const [hata, setHata] = useState(null)
 
-  // islem: "kabul", "red", "iptal", "tamamla"
-  async function islemYap(islem) {
+  async function dugmeyeBasildi(islem) {
     setHata(null)
     try {
-      takasDegisti(await takasIslemiYap(takas.id, islem))
+      await islemYap(takas.id, islem)
     } catch (err) {
       setHata(err.message)
     }
+  }
+
+  function vazgec() {
+    if (window.confirm('Takas iptal edilsin mi? İki kitap da yeniden takasa açılır.')) dugmeyeBasildi('iptal')
   }
 
   // Gelen teklifte: karşı taraf teklifEdilenKopya'yı veriyor, benden istenenKopya'yı istiyor.
@@ -107,23 +123,26 @@ function TakasKarti({ takas, gelenMi, takasDegisti }) {
       <div className="kart-dugmeler">
         {takas.durum === 'BEKLIYOR' && gelenMi && (
           <>
-            <button type="button" className="dugme" onClick={() => islemYap('kabul')}>
+            <button type="button" className="dugme" disabled={bekleniyor} onClick={() => dugmeyeBasildi('kabul')}>
               Kabul et
             </button>
-            <button type="button" className="dugme ikincil" onClick={() => islemYap('red')}>
+            <button type="button" className="dugme ikincil" disabled={bekleniyor} onClick={() => dugmeyeBasildi('red')}>
               Reddet
             </button>
           </>
         )}
         {takas.durum === 'BEKLIYOR' && !gelenMi && (
-          <button type="button" className="dugme ikincil" onClick={() => islemYap('iptal')}>
+          <button type="button" className="dugme ikincil" disabled={bekleniyor} onClick={() => dugmeyeBasildi('iptal')}>
             İptal et
           </button>
         )}
         {takas.durum === 'KABUL' && (
           <>
-            <button type="button" className="dugme" onClick={() => islemYap('tamamla')}>
+            <button type="button" className="dugme" disabled={bekleniyor} onClick={() => dugmeyeBasildi('tamamla')}>
               Kitaplar el değiştirdi, tamamla
+            </button>
+            <button type="button" className="dugme ikincil" disabled={bekleniyor} onClick={vazgec}>
+              Takastan vazgeç
             </button>
             <span className="soluk">Buluşup kitapları değiştirdikten sonra basın.</span>
           </>

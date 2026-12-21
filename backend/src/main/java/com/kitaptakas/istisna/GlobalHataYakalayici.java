@@ -3,6 +3,7 @@ package com.kitaptakas.istisna;
 import com.kitaptakas.dto.ApiCevap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -86,6 +87,19 @@ public class GlobalHataYakalayici {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
                 .body(ApiCevap.hata("Böyle bir adres yok"));
+    }
+
+    /**
+     * Veritabanı kaydı kabul etmezse. En sık sebep: aynı işlem aynı anda iki kez gönderilir (çift tıklama)
+     * ve ikincisi tekil kurala takılır (aynı oy, aynı raf kaydı, aynı e-posta ...).
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ApiCevap<Void>> veritabaniKuraliniYakala(DataIntegrityViolationException hata) {
+        log.warn("Veritabanı kaydı kabul etmedi: {}", hata.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ApiCevap.hata("Kayıt yapılamadı: aynı kayıt zaten var ya da bilgiler geçersiz"));
     }
 
     /** Beklenmeyen bütün hatalar. Ayrıntı kullanıcıya gösterilmez, sadece loga yazılır. */

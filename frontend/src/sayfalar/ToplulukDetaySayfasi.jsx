@@ -32,6 +32,7 @@ function ToplulukDetaySayfasi() {
   const [gonderiler, setGonderiler] = useState([])
   const [hata, setHata] = useState(null)
   const [duzenleniyor, setDuzenleniyor] = useState(false)
+  const [bekleniyor, setBekleniyor] = useState(false) // istek gidince düğme kapanır (çift tıklama)
 
   useEffect(() => {
     // Topluluk ve gönderileri aynı anda istenir
@@ -53,11 +54,14 @@ function ToplulukDetaySayfasi() {
   // Katıl ve ayrıl, topluluğun güncel halini döner (uyeMiyim değişir, düğme değişir)
   async function katilVeyaAyril() {
     setHata(null)
+    setBekleniyor(true)
     try {
       const guncel = topluluk.uyeMiyim ? await topluluktanAyril(id) : await toplulugaKatil(id)
       setTopluluk(guncel)
     } catch (err) {
       setHata(err.message)
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -94,7 +98,7 @@ function ToplulukDetaySayfasi() {
         <div className="satir">
           {/* Kurucu ayrılamaz, o yüzden kurucuya Ayrıl düğmesi gösterilmez */}
           {!topluluk.kurucuMuyum && (
-            <button type="button" className={topluluk.uyeMiyim ? 'dugme ikincil' : 'dugme'} onClick={katilVeyaAyril}>
+            <button type="button" className={topluluk.uyeMiyim ? 'dugme ikincil' : 'dugme'} disabled={bekleniyor} onClick={katilVeyaAyril}>
               {topluluk.uyeMiyim ? 'Topluluktan ayrıl' : 'Topluluğa katıl'}
             </button>
           )}
@@ -136,15 +140,19 @@ function ToplulukDuzenleFormu({ topluluk, kaydedildi, vazgecildi }) {
   const [ad, setAd] = useState(topluluk.ad)
   const [aciklama, setAciklama] = useState(topluluk.aciklama || '')
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   async function kaydet(e) {
     e.preventDefault()
     setHata(null)
+    setBekleniyor(true)
     try {
       const guncel = await toplulukGuncelle(topluluk.id, { ad, aciklama })
       kaydedildi(guncel)
     } catch (err) {
       setHata(err.message)
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -159,7 +167,7 @@ function ToplulukDuzenleFormu({ topluluk, kaydedildi, vazgecildi }) {
         <textarea value={aciklama} onChange={(e) => setAciklama(e.target.value)} maxLength={500} rows={3} />
       </label>
       <div className="satir">
-        <button type="submit">Kaydet</button>
+        <button type="submit" disabled={bekleniyor}>Kaydet</button>
         <button type="button" className="ikincil" onClick={vazgecildi}>
           Vazgeç
         </button>
@@ -176,9 +184,11 @@ function GonderiFormu({ toplulukId, paylasildi }) {
   const [kitap, setKitap] = useState(null) // seçilen kitap ya da null
   const [kitapAraniyor, setKitapAraniyor] = useState(false)
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   async function paylas() {
     setHata(null)
+    setBekleniyor(true)
     try {
       await gonderiPaylas(toplulukId, { icerik, kitapId: kitap ? kitap.id : null })
       setIcerik('')
@@ -186,6 +196,8 @@ function GonderiFormu({ toplulukId, paylasildi }) {
       paylasildi()
     } catch (err) {
       setHata(err.message) // örn. "Gönderi boş olamaz"
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -219,7 +231,7 @@ function GonderiFormu({ toplulukId, paylasildi }) {
       )}
 
       <div className="kart-dugmeler">
-        <button type="button" className="dugme" onClick={paylas}>
+        <button type="button" className="dugme" disabled={bekleniyor} onClick={paylas}>
           <Send size={16} /> Paylaş
         </button>
         {!kitap && (
@@ -239,6 +251,7 @@ function GonderiKarti({ gonderi, topluluk, degisti }) {
   const { kullanici } = useOturum()
   const [yeniYorum, setYeniYorum] = useState('')
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   // Silme yetkisi: yazarı ya da kurucu (backend aynı kuralı GonderiServisi.silmeYetkisiKontrolEt'te kontrol eder)
   function silebilirMiyim(yazarId) {
@@ -258,12 +271,15 @@ function GonderiKarti({ gonderi, topluluk, degisti }) {
   async function yorumGonder(e) {
     e.preventDefault()
     setHata(null)
+    setBekleniyor(true)
     try {
       await yorumYaz(gonderi.id, yeniYorum)
       setYeniYorum('')
       degisti()
     } catch (err) {
       setHata(err.message)
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -327,7 +343,7 @@ function GonderiKarti({ gonderi, topluluk, degisti }) {
               onChange={(e) => setYeniYorum(e.target.value)}
               maxLength={2000}
             />
-            <button type="submit" className="dugme ikincil">Gönder</button>
+            <button type="submit" className="dugme ikincil" disabled={bekleniyor}>Gönder</button>
           </form>
         )}
       </div>

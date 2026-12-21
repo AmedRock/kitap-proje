@@ -65,9 +65,20 @@ public class OpenLibraryKitapBilgiServisi implements KitapBilgiServisi {
 
         String yazar = isimleriBirlestir(bilgi.path("authors"));
         String tur = bilgi.path("subjects").path(0).path("name").asText(null);
-        String kapakUrl = bilgi.path("cover").path("medium").asText(null);
+        String kapakUrl = kapakAdresi(bilgi.path("cover").path("medium").asText(null));
 
         return Optional.of(new KitapBilgisi(ad, yazar, isbn, kapakUrl, tur));
+    }
+
+    /**
+     * Kapak yoksa Open Library ".../b/id/-1-M.jpg" adresini verir; bu 1x1 boş bir resimdir.
+     * O adres yerine null döner, ön yüz de kendi yedek kapağını gösterir.
+     */
+    private String kapakAdresi(String adres) {
+        if (adres == null || adres.contains("/-1-")) {
+            return null;
+        }
+        return adres;
     }
 
     /** [{"name": "George Orwell"}, ...] -> "George Orwell, ...". Liste boşsa null. */

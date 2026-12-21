@@ -41,6 +41,9 @@ erDiagram
 BEKLIYOR ──kabulEt()──> KABUL ──tamamla()──> TAMAMLANDI   (kopyaların sahipleri yer değiştirir)
 BEKLIYOR ──reddet()───> RED
 BEKLIYOR ──iptalEt()──> IPTAL
+KABUL ─────iptalEt()──> IPTAL                             (iki kopya yeniden takasa açılır)
 ```
+
+Kabul için iki kopya da takasa açık olmalıdır. Kabul edilince aynı kopyaların geçtiği diğer `BEKLIYOR` teklifler `IPTAL` olur (`TakasServisi.kabulEt()`).
 
 Başka her geçiş `GecersizIslemHatasi` fırlatır (400).

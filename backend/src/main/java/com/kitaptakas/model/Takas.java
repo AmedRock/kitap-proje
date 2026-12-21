@@ -75,8 +75,11 @@ public class Takas extends TemelVarlik {
         this.durum = TakasDurumu.RED;
     }
 
+    /** Bekleyen teklif de, kabul edilmiş ama henüz tamamlanmamış takas da iptal edilebilir. */
     public void iptalEt() {
-        durumOlmali(TakasDurumu.BEKLIYOR, "iptal edilemez");
+        if (durum.sonlandiMi()) {
+            throw new GecersizIslemHatasi("Durumu " + durum + " olan takas iptal edilemez.");
+        }
         this.durum = TakasDurumu.IPTAL;
     }
 

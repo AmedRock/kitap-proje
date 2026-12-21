@@ -74,10 +74,13 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
   const [durum, setDurum] = useState(kopya.durum)
   const [aciklama, setAciklama] = useState(kopya.aciklama || '')
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
-  // Bütün işlemler aynı kalıpta: isteği at, gelen güncel kopyayı listeye koy, hata varsa göster
+  // Bütün işlemler aynı kalıpta: isteği at, gelen güncel kopyayı listeye koy, hata varsa göster.
+  // Cevap gelene kadar düğmeler kapalıdır.
   async function islemYap(istek) {
     setHata(null)
+    setBekleniyor(true)
     try {
       const guncel = await istek()
       kopyaDegisti(guncel)
@@ -85,6 +88,8 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
     } catch (err) {
       setHata(err.message)
       return false
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -110,7 +115,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
         </select>
         <textarea value={aciklama} onChange={(e) => setAciklama(e.target.value)} rows={2} placeholder="Açıklama" />
         <div className="satir">
-          <button type="button" className="dugme" onClick={kaydet}>
+          <button type="button" className="dugme" disabled={bekleniyor} onClick={kaydet}>
             Kaydet
           </button>
           <button type="button" className="dugme ikincil" onClick={() => setDuzenleniyor(false)}>
@@ -125,11 +130,11 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
   return (
     <>
       {kopya.takasaAcik ? (
-        <button type="button" className="dugme ikincil" onClick={() => islemYap(() => takastanKaldir(kopya.id))}>
+        <button type="button" className="dugme ikincil" disabled={bekleniyor} onClick={() => islemYap(() => takastanKaldir(kopya.id))}>
           Takastan kaldır
         </button>
       ) : (
-        <button type="button" className="dugme" onClick={() => islemYap(() => takasaAc(kopya.id))}>
+        <button type="button" className="dugme" disabled={bekleniyor} onClick={() => islemYap(() => takasaAc(kopya.id))}>
           Takasa aç
         </button>
       )}
@@ -139,7 +144,7 @@ function KopyaIslemleri({ kopya, durumlar, kopyaDegisti }) {
       {/* label içindeki gizli input: label'a tıklayınca dosya seçme penceresi açılır */}
       <label className="dugme ikincil">
         <Camera size={17} /> Fotoğraf
-        <input type="file" accept="image/jpeg,image/png,image/webp" className="dosya" onChange={fotografSecildi} />
+        <input type="file" accept="image/jpeg,image/png,image/webp" className="dosya" disabled={bekleniyor} onChange={fotografSecildi} />
       </label>
       {hata && <p className="hata">{hata}</p>}
     </>

@@ -92,6 +92,7 @@ function RafaEkleFormu({ kitapId }) {
   const [secilen, setSecilen] = useState('OKUMAK_ISTIYORUM')
   const [mesaj, setMesaj] = useState(null)
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   useEffect(() => {
     rafDurumlariniGetir().then(setDurumlar).catch(() => {})
@@ -100,11 +101,14 @@ function RafaEkleFormu({ kitapId }) {
   async function ekle() {
     setMesaj(null)
     setHata(null)
+    setBekleniyor(true) // cevap gelene kadar düğme kapalı, çift tıklama iki istek göndermez
     try {
       await rafaEkle({ kitapId, rafDurumu: secilen, puan: null, yorum: null })
       setMesaj('Rafına eklendi')
     } catch (err) {
       setHata(err.message) // örn. "Bu kitap zaten rafınızda"
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -117,7 +121,7 @@ function RafaEkleFormu({ kitapId }) {
           </option>
         ))}
       </select>
-      <button type="button" className="dugme" onClick={ekle}>
+      <button type="button" className="dugme" disabled={bekleniyor} onClick={ekle}>
         <BookmarkPlus size={17} /> Rafa ekle
       </button>
       {mesaj && (
@@ -132,18 +136,21 @@ function RafaEkleFormu({ kitapId }) {
 
 // Başkasının kopyası için teklif: karşılığında kendi kitaplarımdan birini seçerim.
 // Form ilk başta kapalıdır, "Takas teklif et"e basınca açılır.
+// Listede sadece takasa açık kitaplarım vardır (backend de kontrol eder: TakasServisi.takasOlustur).
 function TakasTeklifFormu({ istenenKopyaId }) {
   const [acik, setAcik] = useState(false)
-  const [kopyalarim, setKopyalarim] = useState([])
+  const [kopyalarim, setKopyalarim] = useState(null) // null = henüz yüklenmedi
   const [secilen, setSecilen] = useState('')
   const [mesaj, setMesaj] = useState('')
   const [sonuc, setSonuc] = useState(null)
   const [hata, setHata] = useState(null)
+  const [bekleniyor, setBekleniyor] = useState(false)
 
   async function formuAc() {
     setAcik(true)
+    setHata(null)
     try {
-      const liste = await kopyalarimiGetir()
+      const liste = (await kopyalarimiGetir()).filter((k) => k.takasaAcik)
       setKopyalarim(liste)
       if (liste.length > 0) setSecilen(liste[0].id)
     } catch (err) {
@@ -153,12 +160,15 @@ function TakasTeklifFormu({ istenenKopyaId }) {
 
   async function gonder() {
     setHata(null)
+    setBekleniyor(true)
     try {
       await takasTeklifEt(istenenKopyaId, Number(secilen), mesaj)
       setSonuc('Teklif gönderildi')
       setAcik(false)
     } catch (err) {
       setHata(err.message)
+    } finally {
+      setBekleniyor(false)
     }
   }
 
@@ -178,10 +188,15 @@ function TakasTeklifFormu({ istenenKopyaId }) {
     )
   }
 
-  if (kopyalarim.length === 0 && !hata) {
+  if (kopyalarim === null) {
+    return hata ? <p className="hata">{hata}</p> : <span className="soluk">Kitapların yükleniyor...</span>
+  }
+
+  if (kopyalarim.length === 0) {
     return (
       <span className="soluk">
-        Teklif için önce kendi kitabını ekle: <Link to="/kitap-ekle">Kitap ekle</Link>
+        Teklif için takasa açık bir kitabın olmalı: <Link to="/kitap-ekle">Kitap ekle</Link> ya da{' '}
+        <Link to="/kitaplarim">Kitaplarım</Link>'dan birini takasa aç.
       </span>
     )
   }
@@ -200,8 +215,8 @@ function TakasTeklifFormu({ istenenKopyaId }) {
       </label>
       <input placeholder="Mesaj (isteğe bağlı)" value={mesaj} onChange={(e) => setMesaj(e.target.value)} />
       <div className="satir">
-        <button type="button" className="dugme" onClick={gonder}>
-          Gönder
+        <button type="button" className="dugme" disabled={bekleniyor} onClick={gonder}>
+          {bekleniyor ? 'Gönderiliyor...' : 'Gönder'}
         </button>
         <button type="button" className="dugme ikincil" onClick={() => setAcik(false)}>
           Vazgeç
