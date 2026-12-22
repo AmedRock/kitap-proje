@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.SayfaBasligi?>
+<?import com.kitaptakas.masaustu.bilesen.Sekmeler?>
+<?import com.kitaptakas.masaustu.bilesen.YuklemeDurumu?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="24" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.TakaslarController">
+    <SayfaBasligi baslik="Takaslarım" cizim="takas"/>
+    <Sekmeler>
+        <ToggleButton fx:id="gelenSekmesi" onAction="#sekmeDegisti" selected="true" text="Bana gelen teklifler"/>
+        <ToggleButton onAction="#sekmeDegisti" text="Gönderdiğim teklifler"/>
+    </Sekmeler>
+    <YuklemeDurumu fx:id="durum" cizim="takas"/>
+    <VBox fx:id="liste" spacing="20"/>
+</VBox>

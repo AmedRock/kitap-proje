@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.AnaPencereController">
+    <top>
+        <HBox fx:id="menu" alignment="CENTER_LEFT" styleClass="menu">
+            <HBox alignment="CENTER_LEFT" minWidth="-Infinity" onMouseClicked="#anaSayfayaGit" spacing="10" styleClass="tiklanir">
+                <ImageView fitHeight="39" fitWidth="42" smooth="true">
+                    <Image url="@../gorsel/logo.png"/>
+                </ImageView>
+                <HBox alignment="CENTER_LEFT">
+                    <Label minWidth="-Infinity" styleClass="menu-logo" text="Kitap"/>
+                    <Label minWidth="-Infinity" styleClass="menu-logo, menu-logo-mavi" text="Takas"/>
+                </HBox>
+            </HBox>
+            <Region HBox.hgrow="ALWAYS"/>
+
+            <!-- Giriş yapan kullanıcının menüsü -->
+            <HBox fx:id="uyeMenusu" alignment="CENTER_RIGHT" spacing="21">
+                <Button fx:id="anaSayfaBag" onAction="#anaSayfayaGit" minWidth="-Infinity" styleClass="menu-bag" text="Ana sayfa"/>
+                <Button fx:id="kesfetBag" onAction="#kesfeteGit" minWidth="-Infinity" styleClass="menu-bag" text="Keşfet"/>
+                <Button fx:id="kitapligimBag" onAction="#kitapligimaGit" minWidth="-Infinity" styleClass="menu-bag" text="Kitaplığım"/>
+                <Button fx:id="takaslarBag" onAction="#takaslaraGit" minWidth="-Infinity" styleClass="menu-bag" text="Takaslar"/>
+                <Button fx:id="topluluklarBag" onAction="#topluluklaraGit" minWidth="-Infinity" styleClass="menu-bag" text="Topluluklar"/>
+                <Button fx:id="ayinKitabiBag" onAction="#ayinKitabinaGit" minWidth="-Infinity" styleClass="menu-bag" text="Ayın kitabı"/>
+                <HBox fx:id="profilBag" alignment="CENTER_LEFT" spacing="8" styleClass="menu-bag, profil-bag">
+                    <Label fx:id="avatar" alignment="CENTER" minWidth="-Infinity" styleClass="avatar"/>
+                    <Label fx:id="kullaniciAdi" maxWidth="190"/>
+                </HBox>
+                <Button fx:id="cikisDugmesi" onAction="#cikisYap" styleClass="cikis"/>
+            </HBox>
+
+            <!-- Giriş yapmamış ziyaretçinin menüsü -->
+            <HBox fx:id="misafirMenusu" alignment="CENTER_RIGHT" spacing="32">
+                <Button fx:id="girisBag" onAction="#giriseGit" minWidth="-Infinity" styleClass="menu-bag, misafir-bag" text="Giriş yap"/>
+                <Button fx:id="kayitDugmesi" contentDisplay="RIGHT" minWidth="-Infinity" onAction="#kayidaGit" styleClass="dugme" text="Kayıt ol"/>
+            </HBox>
+        </HBox>
+    </top>
+    <center>
+        <ScrollPane fx:id="kaydirma" fitToWidth="true" hbarPolicy="NEVER" styleClass="kaydirma">
+            <StackPane fx:id="govde" alignment="TOP_CENTER" styleClass="govde"/>
+        </ScrollPane>
+    </center>
+</BorderPane>

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.MesajKutusu?>
+<?import com.kitaptakas.masaustu.bilesen.SayfaBasligi?>
+<?import com.kitaptakas.masaustu.bilesen.SecimKutusu?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="24" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.KitapEkleController">
+    <SayfaBasligi baslik="Kitap ekle" cizim="raf"/>
+
+    <HBox spacing="12">
+        <Label fx:id="adim1" alignment="CENTER" maxWidth="Infinity" prefWidth="100" styleClass="adim" text="ISBN" HBox.hgrow="ALWAYS"/>
+        <Label fx:id="adim2" alignment="CENTER" maxWidth="Infinity" prefWidth="100" styleClass="adim" text="Kitap bilgileri" HBox.hgrow="ALWAYS"/>
+        <Label fx:id="adim3" alignment="CENTER" maxWidth="Infinity" prefWidth="100" styleClass="adim" text="Kopyan" HBox.hgrow="ALWAYS"/>
+    </HBox>
+
+    <!-- 1. adım -->
+    <VBox fx:id="isbnFormu" spacing="18" styleClass="kutu, genis-kutu">
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="ISBN"/>
+            <TextField fx:id="arananIsbn" onAction="#isbnAra" promptText="9789750718533"/>
+            <Label styleClass="alan-notu" text="Kitabın arka kapağındaki barkod numarası. Tireli de yazılabilir." wrapText="true"/>
+        </VBox>
+        <MesajKutusu fx:id="isbnMesaji"/>
+        <Button fx:id="araDugmesi" maxWidth="Infinity" onAction="#isbnAra" styleClass="dugme" text="ISBN ile ara"/>
+        <Button maxWidth="Infinity" onAction="#elleGir" styleClass="dugme, ikincil" text="ISBN yok, elle gireceğim"/>
+    </VBox>
+
+    <!-- 2. adım -->
+    <VBox fx:id="bilgiFormu" spacing="18" styleClass="kutu, genis-kutu">
+        <Label styleClass="soluk" text="Kitap henüz sistemde yok. Bilgileri kontrol edip kaydet." wrapText="true"/>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Kitap adı"/>
+            <TextField fx:id="ad"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Yazar"/>
+            <TextField fx:id="yazar"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Tür (isteğe bağlı)"/>
+            <SecimKutusu fx:id="tur" bosYazi="Tür seç" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="ISBN"/>
+            <TextField fx:id="isbn"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Kapak fotoğrafı (isteğe bağlı)"/>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dosya-secici">
+                <Button minWidth="-Infinity" onAction="#kapakSec" styleClass="dosya-dugmesi" text="Dosya seç"/>
+                <Label fx:id="kapakAdi" text="Dosya seçilmedi"/>
+            </HBox>
+            <Label styleClass="alan-notu" text="İlk bu fotoğraf görünür. JPG ya da PNG, en fazla 2 MB" wrapText="true"/>
+        </VBox>
+        <StackPane fx:id="kapakOnizleme" alignment="CENTER_LEFT"/>
+        <MesajKutusu fx:id="bilgiMesaji"/>
+        <Button fx:id="kitapKaydetDugmesi" maxWidth="Infinity" onAction="#kitabiKaydet" styleClass="dugme" text="Kitabı kaydet ve devam et"/>
+    </VBox>
+
+    <!-- 3. adım -->
+    <VBox fx:id="kopyaFormu" spacing="18" styleClass="kutu, genis-kutu">
+        <HBox alignment="CENTER_LEFT" spacing="28">
+            <StackPane fx:id="galeriAlani" maxHeight="-Infinity" minWidth="-Infinity"/>
+            <VBox alignment="CENTER_LEFT" minWidth="0" prefWidth="100" spacing="4" HBox.hgrow="ALWAYS">
+                <Label fx:id="kopyaKitapAdi" minHeight="-Infinity" styleClass="kart-basligi-duz" wrapText="true"/>
+                <Label fx:id="kopyaKitapYazari" styleClass="soluk" wrapText="true"/>
+            </VBox>
+        </HBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Kitabın durumu"/>
+            <ComboBox fx:id="kopyaDurumu" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Açıklama (isteğe bağlı)"/>
+            <TextArea fx:id="aciklama" prefColumnCount="10" prefRowCount="3" wrapText="true"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Kendi kitabının fotoğrafları (isteğe bağlı)"/>
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dosya-secici">
+                <Button minWidth="-Infinity" onAction="#fotograflariSec" styleClass="dosya-dugmesi" text="Dosyaları seç"/>
+                <Label fx:id="fotografSayisi" text="Dosya seçilmedi"/>
+            </HBox>
+            <Label minHeight="-Infinity" styleClass="alan-notu" text="Birden çok seçebilirsin, en fazla 5. Kapağın altında görünürler. JPG ya da PNG, her biri en fazla 2 MB" wrapText="true"/>
+        </VBox>
+        <MesajKutusu fx:id="kopyaMesaji"/>
+        <Button fx:id="kopyaEkleDugmesi" maxWidth="Infinity" onAction="#kopyayiEkle" styleClass="dugme" text="Kitabımı ekle"/>
+    </VBox>
+
+    <HBox alignment="CENTER">
+        <Hyperlink fx:id="bastanBag" onAction="#bastanBasla" text="← Başka kitap ara"/>
+    </HBox>
+</VBox>

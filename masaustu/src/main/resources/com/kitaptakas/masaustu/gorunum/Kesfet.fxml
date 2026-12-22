@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.IzgaraDuzeni?>
+<?import com.kitaptakas.masaustu.bilesen.SayfaBasligi?>
+<?import com.kitaptakas.masaustu.bilesen.SecimKutusu?>
+<?import com.kitaptakas.masaustu.bilesen.SehirSecici?>
+<?import com.kitaptakas.masaustu.bilesen.Sekmeler?>
+<?import com.kitaptakas.masaustu.bilesen.YuklemeDurumu?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="24" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.KesfetController">
+    <SayfaBasligi baslik="Keşfet" cizim="takas"/>
+
+    <Sekmeler>
+        <ToggleButton fx:id="kopyalarSekmesi" onAction="#sekmeDegisti" selected="true" text="Takasa açık kitaplar"/>
+        <ToggleButton onAction="#sekmeDegisti" text="Bütün kitaplar"/>
+    </Sekmeler>
+
+    <HBox spacing="12">
+        <TextField fx:id="arama" onAction="#ara" promptText="Kitap adı ya da yazar" HBox.hgrow="ALWAYS"/>
+        <SecimKutusu fx:id="tur" bosYazi="Bütün türler" minWidth="200" prefWidth="240"/>
+        <SehirSecici fx:id="sehir" bosYazi="Bütün şehirler" minWidth="200" prefWidth="240"/>
+        <Button fx:id="araDugmesi" minWidth="-Infinity" onAction="#ara" styleClass="dugme" text="Ara"/>
+    </HBox>
+
+    <YuklemeDurumu fx:id="durum" cizim="raf"/>
+    <IzgaraDuzeni fx:id="kopyaListesi" sutunSayisi="2"/>
+    <IzgaraDuzeni fx:id="kitapListesi" dikeyBosluk="32" enAzGenislik="175"/>
+
+    <HBox alignment="CENTER" spacing="4">
+        <Label text="Elindeki kitap listede yok mu?"/>
+        <Hyperlink onAction="#kitapEkle" text="Kitap ekle"/>
+    </HBox>
+</VBox>

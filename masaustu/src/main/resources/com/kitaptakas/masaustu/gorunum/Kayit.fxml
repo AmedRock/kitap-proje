@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.MesajKutusu?>
+<?import com.kitaptakas.masaustu.bilesen.SehirSecici?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox alignment="CENTER_LEFT" styleClass="uyelik" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.KayitController">
+    <VBox maxHeight="-Infinity" maxWidth="535" minWidth="535" styleClass="uyelik-ic, kayit-ic">
+        <Label styleClass="uyelik-basligi" text="Kayıt ol"/>
+        <Label styleClass="soluk" text="Kitaplarını paylaşmak için hesabını oluştur."/>
+
+        <VBox spacing="12" styleClass="uyelik-formu">
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="Ad soyad"/>
+                <TextField fx:id="adSoyad"/>
+            </VBox>
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="Kullanıcı adı"/>
+                <TextField fx:id="kullaniciAdi"/>
+                <Label styleClass="alan-notu" text="3–30 karakter. Harf, rakam, nokta ve alt çizgi kullanabilirsin." wrapText="true"/>
+            </VBox>
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="E-posta"/>
+                <TextField fx:id="eposta" promptText="ornek@eposta.com"/>
+            </VBox>
+            <HBox spacing="16">
+                <VBox prefWidth="100" spacing="6" HBox.hgrow="ALWAYS">
+                    <Label styleClass="alan-adi" text="Şifre"/>
+                    <PasswordField fx:id="sifre" onAction="#kayitOl"/>
+                    <Label styleClass="alan-notu" text="En az 6 karakter"/>
+                </VBox>
+                <VBox prefWidth="100" spacing="6" HBox.hgrow="ALWAYS">
+                    <Label styleClass="alan-adi" text="Şehir (isteğe bağlı)"/>
+                    <SehirSecici fx:id="sehir" maxWidth="Infinity"/>
+                </VBox>
+            </HBox>
+            <MesajKutusu fx:id="mesaj"/>
+            <Button fx:id="kayitDugmesi" maxWidth="Infinity" onAction="#kayitOl" styleClass="dugme" text="Kayıt ol"/>
+        </VBox>
+
+        <HBox alignment="CENTER" spacing="4">
+            <Label styleClass="uyelik-alti" text="Zaten hesabın var mı?"/>
+            <Hyperlink onAction="#giriseGit" styleClass="uyelik-alti" text="Giriş yap"/>
+        </HBox>
+    </VBox>
+</HBox>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.MesajKutusu?>
+<?import com.kitaptakas.masaustu.bilesen.SayfaBasligi?>
+<?import com.kitaptakas.masaustu.bilesen.Sekmeler?>
+<?import com.kitaptakas.masaustu.bilesen.YuklemeDurumu?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="24" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.TopluluklarController">
+    <SayfaBasligi baslik="Topluluklar" cizim="topluluk">
+        <Button fx:id="kurDugmesi" minWidth="-Infinity" onAction="#kurDugmesineBasildi" styleClass="dugme"/>
+    </SayfaBasligi>
+
+    <VBox fx:id="kurFormu" spacing="18" styleClass="kutu, genis-kutu">
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Topluluk adı"/>
+            <TextField fx:id="yeniAd"/>
+        </VBox>
+        <VBox spacing="6">
+            <Label styleClass="alan-adi" text="Açıklama (isteğe bağlı)"/>
+            <TextArea fx:id="yeniAciklama" prefColumnCount="10" prefRowCount="3" wrapText="true"/>
+        </VBox>
+        <MesajKutusu fx:id="formMesaji"/>
+        <Button fx:id="formKurDugmesi" maxWidth="Infinity" onAction="#kur" styleClass="dugme" text="Kur"/>
+    </VBox>
+
+    <Sekmeler>
+        <ToggleButton fx:id="hepsiSekmesi" onAction="#sekmeDegisti" selected="true" text="Bütün topluluklar"/>
+        <ToggleButton onAction="#sekmeDegisti" text="Üye olduklarım"/>
+    </Sekmeler>
+    <HBox fx:id="aramaSatiri" spacing="12">
+        <TextField fx:id="arama" onAction="#listele" promptText="Topluluk adı" HBox.hgrow="ALWAYS"/>
+        <Button fx:id="araDugmesi" minWidth="-Infinity" onAction="#listele" styleClass="dugme" text="Ara"/>
+    </HBox>
+    <YuklemeDurumu fx:id="durum" cizim="topluluk"/>
+    <VBox fx:id="liste" spacing="20"/>
+</VBox>

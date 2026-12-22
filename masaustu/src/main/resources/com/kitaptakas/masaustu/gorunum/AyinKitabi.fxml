@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.MesajKutusu?>
+<?import com.kitaptakas.masaustu.bilesen.SayfaBasligi?>
+<?import com.kitaptakas.masaustu.bilesen.YuklemeDurumu?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="24" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.AyinKitabiController">
+    <SayfaBasligi baslik="Ayın kitabı" cizim="odul">
+        <Label fx:id="donem" minWidth="-Infinity" styleClass="donem-basligi"/>
+    </SayfaBasligi>
+    <YuklemeDurumu fx:id="durum" cizim="odul"/>
+
+    <VBox fx:id="icerik" spacing="20">
+        <Label fx:id="ozet" minHeight="-Infinity" styleClass="soluk, metin" wrapText="true"/>
+        <StackPane fx:id="oneCikan" alignment="CENTER_LEFT"/>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="oyum" styleClass="kalin" wrapText="true"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="geriAlDugmesi" minWidth="-Infinity" onAction="#oyumuGeriAl" styleClass="dugme, ikincil" text="Oyumu geri al"/>
+        </HBox>
+        <MesajKutusu fx:id="mesaj"/>
+
+        <Label styleClass="h2, h2-sikisik" text="Sıralama"/>
+        <VBox fx:id="siralama" spacing="10"/>
+        <Button fx:id="baskaKitapDugmesi" onAction="#baskaKitapAra" styleClass="dugme, ikincil"/>
+        <StackPane fx:id="kitapSeciciAlani"/>
+
+        <Label styleClass="h2, h2-sikisik" text="Geçmiş aylar"/>
+        <VBox fx:id="gecmisAylar" spacing="10"/>
+    </VBox>
+</VBox>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.IzgaraDuzeni?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox fx:id="sayfa" styleClass="ana-sayfa" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.AnaSayfaController">
+    <VBox fx:id="manset" alignment="CENTER_LEFT" spacing="24" styleClass="manset">
+        <VBox fx:id="mansetYazisi" fillWidth="false">
+            <Label fx:id="ustSatir" minHeight="-Infinity" styleClass="manset-ust" text="Bir kitap ver," wrapText="true"/>
+            <Label fx:id="altSatir" minHeight="-Infinity" styleClass="manset-alt" text="bir dünya al." wrapText="true"/>
+        </VBox>
+        <Label fx:id="aciklama" minHeight="-Infinity" styleClass="manset-aciklama" text="Kitaplarını takas et, okuma listeni oluştur ve kitap tutkunlarıyla bir araya gel." wrapText="true"/>
+        <HBox spacing="14" styleClass="manset-dugmeleri">
+            <Button fx:id="birinciDugme" contentDisplay="RIGHT" onAction="#birinciyeBasildi" styleClass="dugme" text="Ücretsiz katıl"/>
+            <Button fx:id="ikinciDugme" onAction="#ikinciyeBasildi" styleClass="dugme, ikincil" text="Giriş yap"/>
+        </HBox>
+    </VBox>
+    <IzgaraDuzeni fx:id="bolumler" sutunSayisi="4" yatayBosluk="0"/>
+    <Label fx:id="baglantiDurumu" alignment="CENTER" maxWidth="Infinity" styleClass="baglanti-durumu" text="Bağlantı kontrol ediliyor…"/>
+</VBox>

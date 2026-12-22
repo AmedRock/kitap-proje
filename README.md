@@ -7,7 +7,7 @@ Kullanıcıların kitaplarını takas edebildiği, okuma rafı tutabildiği, top
 | | Adres |
 |---|---|
 | Canlı site | https://kitap-proje-beta.vercel.app |
-| Backend API | _(Render adresi eklenecek)_ |
+| Backend API | https://kitap-proje.onrender.com |
 
 ## Klasörler
 
@@ -15,6 +15,7 @@ Kullanıcıların kitaplarını takas edebildiği, okuma rafı tutabildiği, top
 javaProje/
 ├── backend/    Spring Boot API (Java 17, Maven)
 ├── frontend/   React ön yüz (Vite, JavaScript)
+├── masaustu/   JavaFX masaüstü uygulaması (aynı backend'e bağlanır)
 └── docs/       Mimari, özellikler, kod düzeni, OOP haritası
 ```
 
@@ -54,6 +55,15 @@ npm run dev
 ```
 
 http://localhost:5173 adresinde açılır. Sayfada sunucu ve veritabanı durumu görünüyorsa iki taraf da çalışıyor demektir.
+
+### Masaüstü (JavaFX)
+
+```
+cd masaustu
+.\mvnw.cmd javafx:run
+```
+
+Canlı backend'e bağlanır, ayrıca bir şey açmak gerekmez. Ayrıntı: [masaustu/README.md](masaustu/README.md)
 
 ## Git akışı
 

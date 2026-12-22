@@ -4,6 +4,7 @@
 
 # Backend (Maven)
 backend/target/
+masaustu/target/
 
 # Frontend (Node)
 node_modules/

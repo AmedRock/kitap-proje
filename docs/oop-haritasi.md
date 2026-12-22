@@ -86,3 +86,26 @@
 | | `servis/FotografKontrolu.java` → `kontrolEt()` | Boş dosya, yanlış tür, 2 MB üstü → 400. `KopyaServisi`: başkasının kopyasına fotoğraf → 403, 6. fotoğraf → 400 | ✅ |
 | | `servis/SupabaseDepolamaServisi.java` | **Hata çevirme:** `catch (RestClientException \| IOException)` (çoklu catch) dış servisin hatasını yakalar, projenin kendi `DepolamaHatasi`'na (503) çevirip yeniden fırlatır | ✅ |
 | | `servis/GoogleKitapBilgiServisi.java` | Bilerek yakalanan ikinci yer: Google cevap vermezse (zaman aşımı, 429) `catch (RestClientException)` ile boş döner, sıradaki kaynağa geçilir | ✅ |
+
+## JavaFX masaüstü uygulaması (`masaustu/`)
+
+Yollar `masaustu/src/main/java/com/kitaptakas/masaustu/` altındadır, FXML dosyaları `masaustu/src/main/resources/com/kitaptakas/masaustu/gorunum/` içindedir.
+
+| Konu | Nerede | Ne gösterilir | Durum |
+|---|---|---|---|
+| **MVC** | `gorunum/Giris.fxml` + `controller/GirisController.java` + `servis/KullaniciServisi.java` | Görünüm FXML'de, düğmeye basınca ne olacağı controller'da, veri ve istekler model/servis tarafında | ✅ |
+| **JavaFX olayları** | `gorunum/Giris.fxml` → `onAction="#girisYap"` | FXML'deki `#girisYap`, controller'daki `@FXML` metodu çağırır; `fx:id` ile alanlar bağlanır | ✅ |
+| **Property ve dinleyici** | `servis/Oturum.java`, `controller/AnaPencereController.java` → `initialize()` | `kullaniciProperty()` değişince menü kendini yeniler; menünün kenar boşluğu `bind()` ile pencere genişliğine bağlıdır | ✅ |
+| **Thread / Task** | `yardimci/ArkaPlan.java` | Backend isteği `Task` içinde arka planda çalışır, sonuç JavaFX thread'inde ekrana yazılır; pencere donmaz | ✅ |
+| **Soyutlama + çok biçimlilik** | `controller/TemelController.java`, `controller/AnaPencereController.java` → `sayfayiGoster()` | `abstract sayfaAcildi()`; ana pencere hangi sayfanın açıldığını bilmeden çağırır | ✅ |
+| **Çok seviyeli kalıtım** | `bilesen/SecimKutusu.java`, `bilesen/SehirSecici.java` | `ComboBox → SecimKutusu → SehirSecici` | ✅ |
+| **Kalıtım / super** | `bilesen/KopyaKarti.java`, `bilesen/BenimKopyaKarti.java` | Ortak kart üst sınıfta, "Takasa aç / Düzenle" düğmeleri alt sınıfta | ✅ |
+| **Override** | `bilesen/IzgaraDuzeni.java`, `bilesen/KitapKapagi.java` | `Pane` sınıfının `layoutChildren()` metodu ezilir, yerleşimi biz hesaplarız | ✅ |
+| **Arayüz (interface)** | `servis/OturumDeposu.java`, `servis/DosyaOturumDeposu.java` | Oturumun nerede saklandığı arayüzün arkasında | ✅ |
+| **Dosya işlemleri** | `servis/DosyaOturumDeposu.java` | `Properties` ile dosyaya yazma ve okuma, try-with-resources | ✅ |
+| **İstisna yönetimi** | `servis/ApiHatasi.java`, `servis/OturumBittiHatasi.java` | `RuntimeException → ApiHatasi → OturumBittiHatasi`; `ArkaPlan` yakalar, mesajı ekranda gösterir | ✅ |
+| **Singleton** | `servis/ApiIstemcisi.java`, `servis/Oturum.java` | Constructor private, tek nesne `ornek()` ile alınır | ✅ |
+| **Generic** | `yardimci/ArkaPlan.java` → `calistir()`, `controller/KesfetController.java` → `listele()` | `<T>`: aynı metot kitap listesiyle de kopya listesiyle de çalışır | ✅ |
+| **Koleksiyonlar** | `yardimci/Yonlendirici.java`, `controller/OkumaListemController.java` | `Deque` (yığın) ile önceki sayfaya dönme; `EnumMap` ve `HashMap` | ✅ |
+| **Stream ve lambda** | `controller/ProfilController.java` → `ozetiGoster()` | `filter`, `sorted`, `count` ile liste süzme ve sayma | ✅ |
+| **Enum** | `Sayfa.java`, `bilesen/Simge.java` | Alanı, constructor'ı ve metodu olan enum; `Simge.ARA.ciz(18)` | ✅ |

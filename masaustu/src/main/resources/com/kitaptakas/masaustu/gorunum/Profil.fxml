@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import com.kitaptakas.masaustu.bilesen.IzgaraDuzeni?>
+<?import com.kitaptakas.masaustu.bilesen.MesajKutusu?>
+<?import com.kitaptakas.masaustu.bilesen.SehirSecici?>
+<?import com.kitaptakas.masaustu.bilesen.Sekmeler?>
+<?import com.kitaptakas.masaustu.bilesen.YuklemeDurumu?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="24" xmlns:fx="http://javafx.com/fxml" fx:controller="com.kitaptakas.masaustu.controller.ProfilController">
+    <HBox alignment="CENTER_LEFT" spacing="18">
+        <Label fx:id="avatar" alignment="CENTER" minWidth="-Infinity" styleClass="avatar, buyuk-avatar"/>
+        <VBox spacing="3" HBox.hgrow="ALWAYS">
+            <Label fx:id="adSoyad" minHeight="-Infinity" styleClass="profil-adi" wrapText="true"/>
+            <Label fx:id="kullaniciSatiri" styleClass="kalin"/>
+            <Label fx:id="uyelik" styleClass="soluk"/>
+        </VBox>
+    </HBox>
+    <Sekmeler>
+        <ToggleButton fx:id="ozetSekmesi" onAction="#sekmeDegisti" selected="true" text="Özet"/>
+        <ToggleButton onAction="#sekmeDegisti" text="Ayarlar"/>
+    </Sekmeler>
+
+    <VBox fx:id="ozet">
+        <YuklemeDurumu fx:id="durum"/>
+        <VBox fx:id="ozetIcerik">
+            <HBox fx:id="teklifUyarisi" alignment="CENTER_LEFT" spacing="12" styleClass="teklif-uyarisi, tiklanir">
+                <VBox.margin><Insets bottom="20"/></VBox.margin>
+                <Label fx:id="teklifYazisi" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <IzgaraDuzeni fx:id="sayilar" sutunSayisi="4" yatayBosluk="14"/>
+
+            <Label styleClass="h2" text="Şu an okuduklarım"/>
+            <HBox fx:id="okunanYok" alignment="CENTER_LEFT" spacing="4">
+                <Label styleClass="soluk" text="Şu an okuduğun bir kitap yok."/>
+                <Hyperlink onAction="#kesfeteGit" text="Keşfet'ten kitap seç"/>
+            </HBox>
+            <IzgaraDuzeni fx:id="okunanlar" sutunSayisi="5"/>
+
+            <Label styleClass="h2" text="En beğendiklerim"/>
+            <HBox fx:id="begenilenYok" alignment="CENTER_LEFT" spacing="4">
+                <Label styleClass="soluk" text="Okuduğun kitaplara 4 ya da 5 yıldız verince burada görünür."/>
+                <Hyperlink onAction="#okumaListemeGit" text="Okuma listeme git"/>
+            </HBox>
+            <IzgaraDuzeni fx:id="begenilenler" sutunSayisi="5"/>
+
+            <Label styleClass="h2" text="Topluluklarım"/>
+            <HBox fx:id="toplulukYok" alignment="CENTER_LEFT" spacing="4">
+                <Label styleClass="soluk" text="Henüz bir topluluğa üye değilsin."/>
+                <Hyperlink onAction="#topluluklaraGit" text="Topluluklara bak"/>
+            </HBox>
+            <FlowPane fx:id="topluluklar" hgap="8" vgap="8"/>
+        </VBox>
+    </VBox>
+
+    <HBox fx:id="ayarlar" alignment="TOP_LEFT" fillHeight="false" spacing="20">
+        <VBox prefWidth="100" spacing="18" styleClass="kutu, genis-kutu" HBox.hgrow="ALWAYS">
+            <Label styleClass="form-basligi" text="Bilgilerim"/>
+            <Label fx:id="eposta" styleClass="soluk" wrapText="true"/>
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="Ad soyad"/>
+                <TextField fx:id="yeniAdSoyad"/>
+            </VBox>
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="Şehir"/>
+                <SehirSecici fx:id="sehir" maxWidth="Infinity"/>
+            </VBox>
+            <MesajKutusu fx:id="bilgiMesaji"/>
+            <Button fx:id="bilgiKaydet" maxWidth="Infinity" onAction="#bilgileriKaydet" styleClass="dugme" text="Kaydet"/>
+        </VBox>
+        <VBox prefWidth="100" spacing="18" styleClass="kutu, genis-kutu" HBox.hgrow="ALWAYS">
+            <Label styleClass="form-basligi" text="Şifre değiştir"/>
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="Mevcut şifre"/>
+                <PasswordField fx:id="mevcutSifre"/>
+            </VBox>
+            <VBox spacing="6">
+                <Label styleClass="alan-adi" text="Yeni şifre"/>
+                <PasswordField fx:id="yeniSifre"/>
+            </VBox>
+            <MesajKutusu fx:id="sifreMesaji"/>
+            <Button fx:id="sifreKaydet" maxWidth="Infinity" onAction="#sifreyiDegistir" styleClass="dugme" text="Şifreyi değiştir"/>
+        </VBox>
+    </HBox>
+</VBox>
