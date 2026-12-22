@@ -30,7 +30,7 @@ import java.util.List;
  *   tamamla      → iki taraftan biri (kitaplar elden ele geçince)
  *
  * Bir kopya aynı anda tek kişiye söz verilir: kabul için iki kopya da takasa açık olmalı,
- * kabul edilince aynı kopyaların geçtiği diğer bekleyen teklifler iptal olur.
+ * kabul edilince aynı kopyaların geçtiği diğer bekleyen teklifler iptal olur. Aynı anda gelen işlemler sıraya girer: kilitleyerekBul().
  *
  * OOP:
  * - İstisna yönetimi: kural bozulunca hata fırlatılır (400 / 403 / 404), burada try-catch yok.
@@ -126,6 +126,7 @@ public class TakasServisi {
         return TakasCevap.takastan(takas);
     }
 
+    @Transactional
     public TakasCevap reddet(Long kullaniciId, Long takasId) {
         Takas takas = teklifiAlanOlarakBul(kullaniciId, takasId);
         takas.reddet();
@@ -140,7 +141,7 @@ public class TakasServisi {
     @Transactional
     public TakasCevap iptalEt(Long kullaniciId, Long takasId) {
         Kullanici kullanici = kullaniciServisi.kullaniciBul(kullaniciId);
-        Takas takas = takasBul(takasId);
+        Takas takas = kilitleyerekBul(takasId);
         if (!takas.taraflardanMi(kullanici)) {
             throw new YetkisizIslemHatasi("Bu takası iptal etme yetkiniz yok");
         }
@@ -162,7 +163,7 @@ public class TakasServisi {
     @Transactional
     public TakasCevap tamamla(Long kullaniciId, Long takasId) {
         Kullanici kullanici = kullaniciServisi.kullaniciBul(kullaniciId);
-        Takas takas = takasBul(takasId);
+        Takas takas = kilitleyerekBul(takasId);
         if (!takas.taraflardanMi(kullanici)) {
             throw new YetkisizIslemHatasi("Bu takası tamamlama yetkiniz yok");
         }
@@ -179,10 +180,21 @@ public class TakasServisi {
                 .orElseThrow(() -> new KayitBulunamadiHatasi("Takas bulunamadı"));
     }
 
+    /**
+     * Takasın durumunu değiştirecek metotlar takası bununla bulur.
+     * Önce takastaki iki kopya kilitlenir, sonra takas okunur. Aynı kopya için aynı anda ikinci bir
+     * işlem gelirse birincinin bitmesini bekler ve güncel durumu görür; böylece kopya iki kişiye söz verilemez.
+     * Kilit, @Transactional metot bitince kendiliğinden açılır.
+     */
+    private Takas kilitleyerekBul(Long takasId) {
+        kopyaRepository.takasinKopyalariniKilitle(takasId);
+        return takasBul(takasId);
+    }
+
     /** Takası bulur; giriş yapan kişi teklifi alan değilse 403. (Kabul ve red için) */
     private Takas teklifiAlanOlarakBul(Long kullaniciId, Long takasId) {
         Kullanici kullanici = kullaniciServisi.kullaniciBul(kullaniciId);
-        Takas takas = takasBul(takasId);
+        Takas takas = kilitleyerekBul(takasId);
         if (!takas.getTeklifAlan().equals(kullanici)) {
             throw new YetkisizIslemHatasi("Bu teklif size gönderilmemiş");
         }

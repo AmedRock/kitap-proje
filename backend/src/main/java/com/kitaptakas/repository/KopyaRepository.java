@@ -56,4 +56,21 @@ public interface KopyaRepository extends JpaRepository<Kopya, Long> {
     List<Kopya> takasaAciklardaAra(@Param("arama") String arama,
                                    @Param("tur") String tur,
                                    @Param("sehir") String sehir);
+
+    /**
+     * Bir takastaki iki kopyanın satırını, işlem (transaction) bitene kadar kilitler.
+     * FOR UPDATE: aynı satırı kilitlemek isteyen ikinci işlem, birincinin bitmesini bekler.
+     * ORDER BY k.id: herkes aynı sırayla kilitler, iki işlem birbirini sonsuza kadar beklemez (deadlock olmaz).
+     *
+     * nativeQuery: sorgu JPQL değil, doğrudan SQL'dir; bu yüzden tablo ve sütun adları yazılır.
+     * Sadece id döner. Takas ve kopyalar kilitten sonra okunmalıdır, yoksa eski halleri görülür.
+     */
+    @Query(value = """
+            SELECT k.id FROM kopyalar k
+            JOIN takaslar t ON k.id IN (t.istenen_kopya_id, t.teklif_edilen_kopya_id)
+            WHERE t.id = :takasId
+            ORDER BY k.id
+            FOR UPDATE OF k
+            """, nativeQuery = true)
+    List<Long> takasinKopyalariniKilitle(@Param("takasId") Long takasId);
 }
